@@ -27,7 +27,7 @@ const Cloud = (() => {
   }
 
   async function signUp(email, password, username) {
-    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
+    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username }, emailRedirectTo: location.origin + location.pathname } });
     if (error) throw error;
     return data;
   }
