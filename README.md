@@ -7,7 +7,7 @@ You build an isometric city by running `terraform init`, `plan` and `apply` in a
 
 ![TerraCity](docs/screenshot.png)
 
-**Play online:** https://luanfellp.github.io/terracity/
+**Play online:** https://terracity.luanmoura.com/
 
 ## Features
 

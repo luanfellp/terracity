@@ -26,7 +26,7 @@ jobs:
       - name: Montar o site
         run: |
           mkdir -p _site
-          cp -r index.html js docs _site/
+          cp -r index.html js docs CNAME _site/
           rm -f _site/js/config.js
 
       # A chave pública do Supabase vem dos secrets do repositório, nunca do código.
