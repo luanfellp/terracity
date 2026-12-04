@@ -95,7 +95,7 @@ const sbs=()=>(S.basics=Object.assign(sbDef(),S.basics));
 
 /* ================= TELAS ================= */
 function openSchool(){const b=sbs();b.seen=true;save();const n=Object.keys(b.done).length;
- modal('🎓 Escola do Engenheiro',`${bub(n>=BASICS.length?'Você completou a Escola! Agora a cidade te espera. Pode voltar aqui quando quiser revisar.':n?`Boa! Faltam <b>${BASICS.length-n}</b> capítulos. Cada um dura uns 2 minutos.`:'Nunca viu Terraform? Aqui é o ponto de partida: <b>8 capítulos curtos</b>, com mini-jogos, que explicam o que é, por que usar e como funciona. Sem pressa, e dá pra pular.')}
+ modal('🎓 Escola do Engenheiro',`${bub(n>=BASICS.length?'Você completou a Escola! Agora a cidade te espera. Pode voltar aqui quando quiser revisar.':n?sline('school',{left:BASICS.length-n}):(S.story.seen.school1?'':sline('school1')+' ')+'Nunca viu Terraform? Aqui é o ponto de partida: <b>8 capítulos curtos</b>, com mini-jogos, que explicam o que é, por que usar e como funciona. Sem pressa, e dá pra pular.')}
   <div class="meter"><i style="width:${n/BASICS.length*100}%"></i></div>
   <div class="labs">${BASICS.map((c,i)=>`<button class="btn ${b.done[c.id]?'g':'d'}" data-ch="${i}"><b>${b.done[c.id]?'✔':i+1}</b> ${c.icon} ${esc(c.title)}<br><small>${esc(c.exam)}</small></button>`).join('')}</div>
   <p class="mu">Ganha +20 XP por capítulo e +50 XP ao completar tudo. Não muda os níveis dos distritos.</p>

@@ -89,7 +89,7 @@ const built=i=>Math.min(4,labsDone(i)+codeDone(i));
 function codeCard(i){const cs=codeOf(i);if(!cs.length)return'';
  return`<div class="card"><h3>⌨️ Escreva você</h3><p class="mu">Escreva o HCL de verdade, com indentação automática. Conta como obra (+1 nível).</p><div class="labs">${cs.map(c=>`<button class="btn ${S.code.done[c.id]?'g':'o'}" data-code="${c.id}">${S.code.done[c.id]?'✔':'✍️'} ${esc(c.title)}<br><small>Escrever código · ${c.o}</small></button>`).join('')}</div></div>`}
 function codeLab(c,di){let tries=0,hint=0,skel=false,sol=false;const done=!!S.code.done[c.id];
- modal('✍️ '+c.title,`${bub(esc(c.eng))}<p>${c.task}</p><div id="edh"></div><div id="fb"></div>
+ modal('✍️ '+c.title,`${bub(once('code1')+' '+esc(c.eng))}<p>${c.task}</p><div id="edh"></div><div id="fb"></div>
   <div class="row"><button class="btn g" id="cv">✔ Verificar</button><button class="btn o" id="ch">💡 Dica</button><button class="btn o" id="cs" hidden>👀 Ver solução</button><button class="btn o" id="cb">◀ Distrito</button></div>
   <p class="mu">Dica: <b>Enter</b> mantém a indentação, <b>Tab</b>/<b>Shift+Tab</b> recuam, <b>Esc</b> sai do editor. O corretor confere a estrutura; não roda o Terraform.</p>`);
  const ed=Editor.create($('edh'),{value:S.code.draft[c.id]||c.start||'',onChange:v=>{clearTimeout(codeLab.t);codeLab.t=setTimeout(()=>{if(v.length<=2048){if(v.trim())S.code.draft[c.id]=v;else delete S.code.draft[c.id];save()}},600)}});
