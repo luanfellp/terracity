@@ -1,62 +1,71 @@
 # 🏙️ TerraCity 004
 
-Jogo em pixel art para estudar para a certificação **HashiCorp Terraform Associate (004)**.
-Você constrói uma cidade isométrica rodando `terraform init`, `plan` e `apply` num terminal simulado. Cada recurso vira um prédio, e um Engenheiro explica cada conceito.
+A pixel-art game for studying the **HashiCorp Terraform Associate (004)** certification.
+You build an isometric city by running `terraform init`, `plan` and `apply` in a simulated terminal. Every resource becomes a building, and an Engineer character explains each concept.
+
+> The game itself (UI and Engineer dialogue) is in Brazilian Portuguese. Exam-style questions are in English, like the real exam.
 
 ![TerraCity](docs/screenshot.png)
 
-## O que tem
+**Play online:** https://luanfellp.github.io/terracity/
 
-- **8 distritos**, um para cada domínio oficial da prova 004, com lição de cada objetivo e link para a documentação da HashiCorp.
-- **Recurso → prédio:** `aws_instance` (t3.micro = casa, m5.large = torre, c5.4xlarge = arranha-céu), `aws_s3_bucket` = silo, `aws_db_instance` = cúpula, `aws_lb` = praça. Provider = usina, state = cartório.
-- **Obras práticas:** completar HCL, ordenar comandos, prever o resultado do `plan` e corrigir erros reais.
-- **Questões no estilo da prova** (em inglês, com explicação em português), revisão espaçada (1, 3, 7, 16 e 35 dias) e **simulado** com cronômetro.
-- **Conquistas** e **gráfico de evolução**.
-- **Login opcional** (Supabase): progresso, conquistas e histórico salvos na nuvem. Sem configuração, o jogo roda offline e salva no navegador.
+## Features
 
-## Estrutura
+- **Guided tutorial:** the Engineer walks you through `init` → first practical lab → `plan` → `apply` → first quiz, step by step (can be skipped).
+- **8 districts**, one for each official domain of the 004 exam, with a lesson for every objective and a link to the HashiCorp docs.
+- **Resource → building:** `aws_instance` (t3.micro = house, m5.large = tower, c5.4xlarge = skyscraper), `aws_s3_bucket` = silo, `aws_db_instance` = dome, `aws_lb` = plaza. Provider = power plant, state = registry office.
+- **Practical labs:** complete HCL, order commands, predict the `plan` output and fix real errors.
+- **Exam-style questions** with explanations, spaced repetition (1, 3, 7, 16 and 35 days) and a timed **mock exam**.
+- **Achievements** and an **evolution chart**.
+- **Optional login** (Supabase): progress, achievements and history saved in the cloud. Without configuration the game runs offline and saves to the browser.
+
+## Project structure
 
 ```
-index.html                  motor do jogo (cidade, terminal, quiz, simulado)
-js/content.js               lições e questões por objetivo oficial
-js/labs.js                  falas do Engenheiro e obras práticas
-js/achievements.js          conquistas
-js/cloud.js                 login, sincronização e log de eventos (Supabase)
-js/config.example.js        modelo de configuração (o js/config.js real é ignorado pelo Git)
-supabase/migrations/        schema do banco com Row Level Security
-.github/workflows/          deploy no GitHub Pages e varredura de segredos (gitleaks)
+index.html                  game engine (city, terminal, quiz, mock exam, tutorial)
+js/content.js               lessons and questions per official objective
+js/labs.js                  Engineer dialogue and practical labs
+js/achievements.js          achievements
+js/cloud.js                 login, sync and event log (Supabase)
+js/config.example.js        config template (the real js/config.js is git-ignored)
+supabase/migrations/        database schema with Row Level Security
+.github/workflows/          GitHub Pages deploy and secret scanning (gitleaks)
 ```
 
-## Rodar localmente
+## Run locally
 
-Abra o `index.html` no navegador, ou sirva a pasta:
+Open `index.html` in a browser, or serve the folder:
 
 ```bash
 python3 -m http.server 8080
 # http://localhost:8080
 ```
 
-Sem `js/config.js`, o jogo funciona em **modo offline**.
+Without `js/config.js` the game works in **offline mode**.
 
-## Ativar login e banco (Supabase)
+## Enable login and database (Supabase)
 
-1. Crie um projeto em [supabase.com](https://supabase.com).
-2. No **SQL Editor**, rode `supabase/migrations/0001_init.sql`. Ele cria:
-   - `profiles`, `progress` (snapshot do jogo), `events` (log de evolução, só inclusão) e `achievements`;
-   - políticas RLS: cada usuário só lê e grava os próprios dados;
-   - a view `daily_stats`, com a evolução por dia.
-3. Em **Authentication → Providers**, deixe o **Email** ativo. Em **URL Configuration**, coloque a URL do site como *Site URL*, para o link de confirmação funcionar.
-4. Em **Project Settings → API**, copie a **Project URL** e a chave **anon / publishable**.
-5. **Local:** `cp js/config.example.js js/config.js` e preencha. Esse arquivo está no `.gitignore`.
-6. **GitHub Pages:** em *Settings → Secrets and variables → Actions*, crie os secrets `SUPABASE_URL` e `SUPABASE_ANON_KEY`. Em *Settings → Pages*, escolha **GitHub Actions** como fonte. O workflow gera o `js/config.js` no deploy.
+1. Create a project at [supabase.com](https://supabase.com).
+2. In the **SQL Editor**, run `supabase/migrations/0001_init.sql`. It creates:
+   - `profiles`, `progress` (game snapshot), `events` (append-only evolution log) and `achievements`;
+   - RLS policies: each user can only read and write their own data;
+   - the `daily_stats` view with per-day evolution.
+3. In **Authentication → Providers**, keep **Email** enabled. In **URL Configuration**, set your site URL as the *Site URL* so confirmation links work.
+4. In **Project Settings → API Keys**, copy the **Project URL** and the **anon / publishable** key.
+5. **Local:** `cp js/config.example.js js/config.js` and fill it in. That file is in `.gitignore`.
+6. **GitHub Pages:** in *Settings → Secrets and variables → Actions*, create the repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY`. In *Settings → Pages*, choose **GitHub Actions** as the source. The workflow generates `js/config.js` at deploy time.
 
-### Segurança
+### Security
 
-- **Nunca** use a chave `service_role` / secret no front-end nem no repositório. Só a chave pública (anon / publishable).
-- A chave pública é visível no navegador por design. Quem protege os dados é o **Row Level Security** da migration.
-- Senhas ficam no **Supabase Auth** (com hash). O jogo não guarda nem registra senha.
-- O workflow `secret-scan.yml` roda o **gitleaks** em todo push e pull request.
+- **Never** use the `service_role` / secret key in the front end or in the repository. Only the public key (anon / publishable).
+- The public key is visible in the browser by design. Your data is protected by the **Row Level Security** policies in the migration.
+- Passwords live in **Supabase Auth** (hashed). The game never stores or logs passwords.
+- The `secret-scan.yml` workflow runs **gitleaks** on every push and pull request.
 
-## Conteúdo da prova
+## Exam content
 
-Baseado nos [objetivos oficiais da Terraform Associate 004](https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004) (Terraform 1.12). As questões são originais, não são dumps.
+Based on the [official Terraform Associate 004 objectives](https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004) (Terraform 1.12). Questions are original, not exam dumps.
+
+## License
+
+[MIT](LICENSE)

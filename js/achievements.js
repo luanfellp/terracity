@@ -24,6 +24,7 @@ const ACH = [
   { c: 'sim_pass',     i: '👾', t: 'Chefão derrotado',     d: 'Fazer 70% ou mais num simulado.',                      f: S => S.sims.some(s => s.pct >= 70) },
   { c: 'sim_full',     i: '🐉', t: 'Prova completa',       d: 'Fazer 70% ou mais no simulado completo.',              f: S => S.sims.some(s => s.n >= 57 && s.pct >= 70) },
   { c: 'sim_ace',      i: '🧠', t: 'Pronto pra prova',     d: 'Fazer 90% ou mais no simulado completo.',              f: S => S.sims.some(s => s.n >= 57 && s.pct >= 90) },
+  { c: 'tour',         i: '🎓', t: 'Aluno do Engenheiro',  d: 'Concluir o tutorial: init, plan, apply e as primeiras questões.', f: S => S.tour === 99 },
   { c: 'xp_1000',      i: '⭐', t: 'Mil XP',               d: 'Juntar 1.000 XP.',                                     f: S => S.xp >= 1000 },
   { c: 'xp_5000',      i: '🌟', t: 'Lenda da obra',        d: 'Juntar 5.000 XP.',                                     f: S => S.xp >= 5000 }
 ];

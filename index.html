@@ -43,6 +43,9 @@ a{color:var(--cy)}code,pre,.mono{font-family:VT323,ui-monospace,monospace}code{f
 #tin input{flex:1;background:none;border:0;color:var(--wh);font:inherit;outline:none;padding:4px}
 #quick{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;border-top:3px solid var(--g3)}#quick .btn{font:18px VT323,monospace;padding:2px 8px}
 #side{display:flex;flex-direction:column;gap:8px;padding:12px}#side .btn{text-align:left}#side small{color:var(--g1);font-size:14px}
+.tourhl{outline:3px solid var(--ye);outline-offset:2px;animation:tp .9s steps(2) infinite}@keyframes tp{50%{outline-color:transparent}}
+.tskip{font:13px VT323,monospace;background:none;border:0;color:var(--g2);text-decoration:underline;cursor:pointer;padding:0 0 0 6px}.tc{border-color:var(--ye)}
+@media (prefers-reduced-motion:reduce){.tourhl{animation:none}}
 @media (max-width:900px){#lots{grid-template-columns:repeat(3,1fr)}#bottom{grid-template-columns:1fr}#eng canvas{width:60px;height:60px}#say{font-size:14px}}
 </style>
 <div id="hud"><span class="t">▞ TERRACITY 004</span><span id="hxp">⭐ XP 0</span><span id="hst">🔥 0 dias</span><span id="hdue">🔁 0 revisões</span><span id="hcity">🏙️ 0/48</span><button class="btn p" id="acct">👤 Entrar</button><button class="btn d" id="snd" aria-label="Ligar ou desligar som">🔊</button></div>
@@ -135,6 +138,7 @@ const DECOR=[[1,0],[0,1],[2,1],[1,2]];
 const KEY='terracity004b',DAY=864e5,INT=[0,1,3,7,16,35];
 let S;function fresh(){return{cards:{},labs:{},applied:[0,0,0,0,0,0,0,0],inited:false,xp:0,streak:{n:0,last:''},sims:[],intro:false,sound:true,ach:{},stats:{answers:0,correct:0,reviews:0,perfect:0,night:false,cmds:{}},log:[],updatedAt:0}}
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S);S.stats=Object.assign(fresh().stats,S.stats);
+if(S.tour===undefined){const act=Object.keys(S.cards).length+Object.keys(S.labs).length>0;S.tour=act?98:(S.inited?1:0)} /* tutorial: 0 init, 1-6 passos, 98 pulado, 99 concluído */
 function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.Cloud)Cloud.push(S)}
 const now=()=>Date.now(),$=id=>document.getElementById(id);
 const card=id=>S.cards[id]||{b:0,due:0,ok:0,ko:0,seen:0};
@@ -186,6 +190,29 @@ function say(html,force){if(html===lastSay&&!force)return;if(!force&&now()<sayLo
  if(calm){el.innerHTML=html;return}
  typing=setInterval(()=>{i+=2;const lt=html.lastIndexOf('<',i),gt=html.lastIndexOf('>',i);if(lt>gt)i=html.indexOf('>',i)+1;el.innerHTML=html.slice(0,i);talkT=6;if(i>=html.length){clearInterval(typing);typing=null}},22)}
 $('eng').onclick=()=>{if(typing){clearInterval(typing);typing=null;$('sayt').innerHTML=lastSay}};
+
+/* ================= TUTORIAL DO ENGENHEIRO ================= */
+const SK=' <button class="tskip" data-tskip>pular tutorial</button>';
+function tourOn(){return S.tour<98}
+function tourTarget(){return S.tour>=1&&S.tour<=3||S.tour===6?0:-1}
+function tourMsg(){switch(S.tour){
+ case 1:case 2:case 3:return'Usina de pé! ⚡ Agora vem a obra de verdade. Clique no <b>Distrito 1</b>: o botão piscando lá embaixo ou o quarteirão com a seta. Lá dentro tem lição, obra prática e questões.'+SK;
+ case 4:return'Obra aprovada na prancheta! ✅ Agora o fluxo de ouro do Terraform. Primeiro o <b>plan</b>: ele mostra a maquete e não constrói nada. Digite <code>terraform plan</code>.'+SK;
+ case 5:return'Viu a maquete? <b>+</b> é prédio novo. Agora vem o <code>terraform apply</code>. Ele pede confirmação: digite <code>yes</code> pra aprovar.'+SK;
+ case 6:return'Prédio no ar! 🧱 Esse é o ciclo: <b>init → plan → apply</b>. Última missão do tutorial: abra o <b>Distrito 1</b> e treine as questões. São no estilo da prova.'+SK}return''}
+let tourShown=-1;
+function tourSay(force){const m=tourMsg();if(!m)return;const f=force||tourShown!==S.tour;tourShown=S.tour;say(m,f);if(!f&&lastSay!==m)setTimeout(hud,7200)}
+function tourHL(){document.querySelectorAll('.tourhl').forEach(e=>e.classList.remove('tourhl'));if(!tourOn())return;
+ const t=S.tour,sel=t===0||t===4||t===5?'#tin':t>=1&&t<=3||t===6?'#lots [data-i="0"]':'';if(sel){const e=document.querySelector(sel);if(e)e.classList.add('tourhl')}
+ if($('modal').hidden)return;const m=t===6?$('go'):t===2||t===3?(document.querySelector('[data-lab].o')||document.querySelector('[data-lab]')):$('tgo');if(m)m.classList.add('tourhl')}
+function tourGo(n,delay){S.tour=n;tourShown=n;save();setTimeout(()=>{sayLock=0;tourSay(true);tourHL()},delay||0)}
+function tourCard(i){if(i!==0||!tourOn())return'';const t=S.tour;
+ const m=t===2||t===3?'Aqui dentro tem 3 coisas: <b>lição</b> de cada objetivo oficial (role a página), <b>obras práticas</b> e <b>questões</b>. Comece pela obra que está piscando: ela aprova a construção na cidade.'
+  :t===4||t===5?'Você já tem obra aprovada! Feche aqui e use o terminal: <code>terraform plan</code> e depois <code>terraform apply</code>.'
+  :t===6?'Última missão: clique em <b>🎯 Treinar questões</b>. São 8, no estilo da prova. As que você errar voltam no fim da rodada.':'';
+ return m?`<div class="card tc">${bub(m)}</div>`:''}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-tskip]'))return;S.tour=98;save();tourHL();say('Beleza, tutorial pulado! Em cada distrito tem lição, obras e questões. Qualquer dúvida, é só clicar em mim.',true);hud()});
+let tourFin=false;
 
 /* ================= CIDADE ISOMÉTRICA ================= */
 const cv=$('city'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
@@ -294,6 +321,7 @@ function draw(){px(0,0,W,H,'#29366f');for(let k=0;k<60;k++){const x=(k*97+T*.15*
  smoke.forEach(s=>px(s.x,s.y,2+Math.floor((1-s.l)*3),2,s.l>.5?'#d0dce8':'#94b0c2'));
  bricks.forEach(b=>{const t=Math.min(b.t/b.d,1),e=1-Math.pow(1-t,3),x=b.fx+(b.tx-b.fx)*e,y=b.fy+(b.ty-b.fy)*e-Math.sin(t*Math.PI)*b.arc;px(x+1,y+3,1,1,'#ffcd75');px(x,y,3,2,b.c);px(x,y,3,1,'#f4f4f4')});
  sparks.forEach(s=>px(s.x,s.y,1,1,s.l>.2?'#f4f4f4':'#ffcd75'));fire.forEach(s=>px(s.x,s.y,1,1,s.c));
+ {const tg=tourTarget();if(tg>=0){const[bx,by]=BLOCK[tg],[tx,ty]=iso(bx*4+1,by*4+1),y=ty-30+(calm?0:Math.round(Math.sin(T/7)*2));for(let k=0;k<5;k++)px(tx-4+k,y+k,9-2*k,1,'#ffcd75');px(tx-1,y-5,3,5,'#ffcd75')}}
  if(hover>=0)outline(hover);
  if(!S.inited){g.fillStyle='rgba(10,12,30,.55)';g.fillRect(0,0,W,H)}}
 function outline(b){const[bx,by]=b<8?BLOCK[b]:[1,1],gx=bx*4+1,gy=by*4+1;const[tx,ty]=iso(gx,gy);g.fillStyle='#ffcd75';
@@ -312,8 +340,8 @@ cv.addEventListener('click',e=>{const b=blockAt(e);if(b===8)cityStatus();else if
 function hud(){$('hxp').textContent='⭐ XP '+S.xp;$('hst').textContent='🔥 '+S.streak.n+(S.streak.n===1?' dia':' dias');const d=dueReviews().length;$('hdue').textContent='🔁 '+d+(d===1?' revisão':' revisões');
  $('hcity').textContent='🏙️ '+total()+'/48';$('bRev').textContent='🔁 Revisão do dia ('+d+')';$('snd').textContent=S.sound?'🔊':'🔇';
  $('lots').innerHTML=DOMS.map((x,i)=>`<button class="btn d" data-i="${i}"><b>${i+1}</b> ${esc(x.n)}<div class="bar"><i style="width:${Math.round(progress(i)*100)}%"></i></div></button>`).join('')+`<button class="btn p" data-i="8">🏛️ Centro<div class="bar"><i style="width:${Math.round(total()/48*100)}%"></i></div></button>`;
- const p=pending(),seen=Object.keys(S.cards).length+Object.keys(S.labs).length;
- if(!S.inited&&!seen)say('Opa! Eu sou o Engenheiro. A cidade está <b>sem energia</b>: falta a usina (o provider). Digite <code>terraform init</code> no terminal aí embaixo.');
+ tourHL();const p=pending(),seen=Object.keys(S.cards).length+Object.keys(S.labs).length;
+ if(tourOn()&&S.tour>=1)tourSay();else if(!S.inited&&!seen)say('Opa! Eu sou o Engenheiro. A cidade está <b>sem energia</b>: falta a usina (o provider). Digite <code>terraform init</code> no terminal aí embaixo.');
  else if(!seen)say('Luz na cidade! Agora clique num distrito (1 a 8). Cada um é um domínio da prova: tem lição, obras práticas e questões.');
  else if(p.length&&!S.inited)say('Tem obra aprovada, mas o diretório não foi inicializado. <code>terraform init</code> primeiro!');
  else if(p.length)say(`Tem <b>${p.reduce((s,x)=>s+x.to-x.from,0)} mudança(s)</b> aprovadas na prancheta. Rode <code>terraform plan</code> pra ver a maquete e <code>terraform apply</code> pra construir.`);
@@ -335,7 +363,7 @@ function planText(){const p=pending();if(!p.length){term('No changes. Your infra
 const needInit=()=>{if(S.inited)return false;term('╷\n│ Error: Required plugins are not installed\n│\n│ Please run "terraform init".\n╵','er');jingle(false);say('Sem usina não tem obra! O <b>plan</b> precisa dos providers instalados. Rode <code>terraform init</code>.',true);return true};
 function doApply(p){let add=0,ch=0;p.forEach(x=>{const A=resAt(x.i,x.from),Bn=resAt(x.i,x.to);for(const k in Bn){if(!A[k]){add++;term(`${k}: Creating...`)}else if(Object.keys(Bn[k]).some(a=>A[k][a]!==Bn[k][a])){ch++;term(`${k}: Modifying...`,'ye')}}S.applied[x.i]=x.to});
  const gained=p.reduce((s,x)=>s+x.to-x.from,0);S.xp+=gained*20;save();track('apply',{levels:gained,city:total()});
- applyDone=`Apply complete! Resources: ${add} added, ${ch} changed, 0 destroyed.  (+${gained*20} XP)`;say('Betoneira ligada! 🧱 Olha os tijolos voando. Reforma de instance_type é <b>in-place (~)</b>; prédio novo é <b>create (+)</b>.',true);hud();
+ applyDone=`Apply complete! Resources: ${add} added, ${ch} changed, 0 destroyed.  (+${gained*20} XP)`;say('Betoneira ligada! 🧱 Olha os tijolos voando. Reforma de instance_type é <b>in-place (~)</b>; prédio novo é <b>create (+)</b>.',true);if(S.tour>=4&&S.tour<6)tourGo(6,5200);hud();
  cv.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})}
 function run(l){run0(l);save();checkAch()}
 function run0(raw){const line=raw.trim();term('$ '+line,'mu');if(!line)return;hist.push(line);hp=hist.length;
@@ -348,11 +376,11 @@ function run0(raw){const line=raw.trim();term('$ '+line,'mu');if(!line)return;hi
  if(!a){term('Usage: terraform [global options] <subcommand> [args]\nMain commands: init, validate, plan, apply, destroy','cy');return}
  if(/^init/.test(a)){term('Initializing the backend...\nInitializing provider plugins...\n- Finding hashicorp/aws versions matching "~> 5.0"...\n- Installing hashicorp/aws v5.82.0...\n- Installed hashicorp/aws v5.82.0 (signed by HashiCorp)');
   if(!S.inited)term('\nTerraform has created a lock file .terraform.lock.hcl to record the provider\nselections it made above. Include this file in your version control repository.');
-  term('\nTerraform has been successfully initialized!','ok');if(!S.inited){S.inited=true;S.xp+=10;save();say('Descarregando o caminhão... providers instalados e <b>lock file</b> criado. Olha a usina subindo!',true)}hud();return}
+  term('\nTerraform has been successfully initialized!','ok');if(!S.inited){S.inited=true;S.xp+=10;save();say('Descarregando o caminhão... providers instalados e <b>lock file</b> criado. Olha a usina subindo!',true);if(S.tour===0)tourGo(1,4200)}hud();return}
  if(a==='validate'){if(needInit())return;term('Success! The configuration is valid.','ok');say('A planta está válida. Lembre: o <b>validate</b> não fala com a nuvem, só revisa o desenho.',true);return}
  if(a.startsWith('fmt')){term(a.includes('-check')?'(exit code 0: tudo no formato canônico)':'(nenhum arquivo precisou de formatação)','mu');return}
  if(/^(version|-version|-v)$/.test(a)){term('Terraform v1.12.2 (simulado)\non windows_amd64\n+ provider registry.terraform.io/hashicorp/aws v5.82.0');return}
- if(a.startsWith('plan')){if(needInit())return;if(a.includes('-destroy')){destroyPlan();return}if(planText())say('Essa é a maquete: <b>+</b> cria, <b>~</b> reforma. Nada foi construído ainda. Agora <code>terraform apply</code>.',true);return}
+ if(a.startsWith('plan')){if(needInit())return;if(a.includes('-destroy')){destroyPlan();return}if(planText()){say('Essa é a maquete: <b>+</b> cria, <b>~</b> reforma. Nada foi construído ainda. Agora <code>terraform apply</code>.',true);if(S.tour===4)tourGo(5,4200)}return}
  if(a.startsWith('apply')){if(needInit())return;if(a.includes('-refresh-only')){term('No changes. Your infrastructure still matches the configuration.\n(refresh-only: atualiza só o state, sem mexer na infra)','ok');return}
   const p=planText();if(!p)return;if(a.includes('-auto-approve')){doApply(p);return}
   term('\nDo you want to perform these actions?\n  Terraform will perform the actions described above.\n  Only \'yes\' will be accepted to approve.\n\n  Enter a value:','ye');awaitingYes=p;setQuick(['yes','no']);say('Confere a maquete e digite <code>yes</code> pra aprovar.',true);return}
@@ -383,19 +411,20 @@ $('mx').onclick=closeModal;document.addEventListener('keydown',e=>{if(e.key==='E
 const docA=p=>`<a href="${DOC+p}" target="_blank" rel="noopener">📖 Doc oficial ↗</a>`;
 const lessonOf=o=>L.find(l=>l[0]===o);
 
-function openDistrict(i){const d=DOMS[i],ls=L.filter(l=>+l[0][0]===i+1),labs=labsOf(i);
- modal(d.full,`${bub(esc(HI[i])+` Seu distrito está no <b>nível ${S.applied[i]}/6</b>.`)}
+function openDistrict(i){const d=DOMS[i],ls=L.filter(l=>+l[0][0]===i+1),labs=labsOf(i);if(i===0&&S.tour===1){S.tour=2;save()}
+ modal(d.full,`${bub(esc(HI[i])+` Seu distrito está no <b>nível ${S.applied[i]}/6</b>.`)}${tourCard(i)}
  <div class="meter"><i style="width:${Math.round(progress(i)*100)}%"></i></div>
  <p class="mu">Níveis vêm de duas fontes: <b>obras práticas</b> (+1 cada) e <b>domínio das questões</b> (até +4, sobe com revisões espaçadas).</p>
  <div class="card"><h3>🛠️ Obras práticas</h3><div class="labs">${labs.map(l=>`<button class="btn ${S.labs[l.id]?'g':'o'}" data-lab="${l.id}">${S.labs[l.id]?'✔':'🧱'} ${esc(l.title)}<br><small>${{fill:'Completar HCL',order:'Ordenar comandos',pick:'Cenário real'}[l.type]} · ${l.o}</small></button>`).join('')}</div></div>
  <div class="row"><button class="btn g" id="go">🎯 Treinar questões (8)</button><span class="mu">Domínio das questões: ${Math.round(mastery(i)*100)}%</span></div>
  ${ls.map(l=>{const st=objStats(l[0]);return`<div class="card"><h3><span class="tag">${l[0]}</span>${l[1]}</h3>${bub(esc(ENG[l[0]]))}<p>${l[2]}</p>${l[3]?`<pre class="code">${esc(l[3])}</pre>`:''}<p class="mu">${docA(l[4])}${st.acc!==null?` · acerto ${Math.round(st.acc*100)}%`:''}</p></div>`}).join('')}
  <div class="row"><button class="btn g" id="go2">🎯 Treinar questões</button></div>`);
- const go=()=>{const qs=qOf(i),due=shuffle(qs.filter(x=>isDue(x.id))).sort((a,b)=>card(a.id).b-card(b.id).b),rest=shuffle(qs.filter(x=>!isDue(x.id)));quiz([...due,...rest].slice(0,8),'Treino · '+d.n)};
+if(i===0)tourHL();
+ const go=()=>{if(i===0&&S.tour===6){S.tour=99;S.xp+=50;tourFin=true;save();track('tour',{})}const qs=qOf(i),due=shuffle(qs.filter(x=>isDue(x.id))).sort((a,b)=>card(a.id).b-card(b.id).b),rest=shuffle(qs.filter(x=>!isDue(x.id)));quiz([...due,...rest].slice(0,8),'Treino · '+d.n)};
  $('go').onclick=go;$('go2').onclick=go;document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>lab(LABS.find(l=>l.id===b.dataset.lab),i))}
 
 /* ---------- obra prática ---------- */
-function lab(l,di){let tries=0;const done=!!S.labs[l.id];let order=[],pool=l.type==='order'?shuffle([...l.seq,...(l.extra||[])]):[],sel=null,opts=l.type==='pick'?shuffle(l.a.map((_,k)=>k)):[];
+function lab(l,di){if(S.tour===2)S.tour=3;let tries=0;const done=!!S.labs[l.id];let order=[],pool=l.type==='order'?shuffle([...l.seq,...(l.extra||[])]):[],sel=null,opts=l.type==='pick'?shuffle(l.a.map((_,k)=>k)):[];
  function body(){if(l.type==='fill'){let k=0;const html=esc(l.code).replace(/\{\{(\d)\}\}/g,(_,n)=>{const bl=l.b[n];return`<select data-b="${n}" aria-label="Lacuna ${+n+1}"><option value="">▾ escolha</option>${shuffle(bl.map((_,j)=>j)).map(j=>`<option value="${j}">${esc(bl[j])}</option>`).join('')}</select>`});return`<p>Escolha a peça certa em cada lacuna:</p><pre class="code">${html}</pre>`}
   if(l.type==='order')return`<p>Clique nos comandos na ordem certa (clique de novo para tirar). Há comandos que não fazem parte.</p><div class="seq" id="seq"></div><p class="mu">Disponíveis:</p><div class="pool" id="pool"></div>`;
   return`<pre class="code">${esc(l.scn)}</pre><p class="q">${esc(l.q)}</p><div id="opts">${opts.map((k,j)=>`<button class="btn opt" data-k="${k}"><span class="mk">○</span><span>${j+1}. ${esc(l.a[k])}</span></button>`).join('')}</div>`}
@@ -413,7 +442,7 @@ function lab(l,di){let tries=0;const done=!!S.labs[l.id];let order=[],pool=l.typ
   else{if(sel===null)return;ok=sel===l.k;document.querySelectorAll('.opt').forEach(o=>{const k=+o.dataset.k;o.classList.remove('sel');if(k===l.k&&ok)o.classList.add('right');else if(k===sel&&!ok)o.classList.add('wrong')})}
   tries++;jingle(ok);
   if(ok){const first=!S.labs[l.id];if(first){S.labs[l.id]=true;S.xp+=30;tick();save();track('lab',{id:l.id,o:l.o,tries})}
-   $('fb').innerHTML=`<div class="fb ok">${bub(`<b>${pickR(OK_Q)}</b> ${esc(l.exp)}`)}<p>${first?'+30 XP · <b>+1 nível aprovado</b> no distrito. Volte à cidade e rode <code>terraform plan</code> / <code>apply</code>.':'Obra já estava concluída: boa revisão!'} ${docA(lessonOf(l.o)[4])}</p></div>`;hud()}
+   $('fb').innerHTML=`<div class="fb ok">${bub(`<b>${pickR(OK_Q)}</b> ${esc(l.exp)}`)}<p>${first?'+30 XP · <b>+1 nível aprovado</b> no distrito. Volte à cidade e rode <code>terraform plan</code> / <code>apply</code>.':'Obra já estava concluída: boa revisão!'} ${docA(lessonOf(l.o)[4])}</p></div>`;if(S.tour>=1&&S.tour<4){S.tour=4;save();$('fb').insertAdjacentHTML('beforeend','<div class="row"><button class="btn g tourhl" id="tgo">🏙️ Ir construir no terminal</button></div>');$('tgo').onclick=closeModal;tourHL()}hud()}
   else $('fb').innerHTML=`<div class="fb no">${bub(`<b>${pickR(KO_Q)}</b> ${tries>=2?esc(l.exp):'Algo não bate. Releia com calma e tente de novo.'}`)}${tries>=2&&l.type!=='pick'?`<p class="mu">Resposta: ${l.type==='order'?l.seq.map(esc).join(' → '):l.b.map((b,j)=>esc(b[l.k[j]])).join(' · ')}</p>`:''}${tries>=2&&l.type==='pick'?`<p class="mu">Resposta: ${esc(l.a[l.k])}</p>`:''}</div>`}}
 
 /* ---------- questões ---------- */
@@ -438,7 +467,7 @@ function quiz(list,label){let n=0,right=0;const missed=[],queue=list.slice(),ret
    $('ok').disabled=false;$('ok').textContent='Próxima ▶';hud()};
   $('ok').onclick=confirm;document.onkeydown=e=>{if($('modal').hidden)return;if(/^[1-5]$/.test(e.key)&&opts[e.key-1])pick(opts[e.key-1]);if(e.key==='Enter'){e.preventDefault();confirm()}}}
  function done(){document.onkeydown=null;if(right===totalQ&&totalQ>=8)S.stats.perfect++;track('round',{right,total:totalQ});save();const p=pending(),lv=p.reduce((s,x)=>s+x.to-x.from,0),objs=[...new Set(missed.map(x=>x.o))];
-  modal(label+' · fim',`${bub(`Acertos de primeira: <b>${right}/${totalQ}</b>. ${lv?`Aprovei <b>+${lv} nível(is)</b> de obra! Volte e rode <code>terraform plan</code> e <code>terraform apply</code>.`:'Os prédios altos sobem quando você acerta de novo em outro dia. Volte amanhã pra revisar!'}`)}
+  modal(label+' · fim',`${bub(`Acertos de primeira: <b>${right}/${totalQ}</b>. ${lv?`Aprovei <b>+${lv} nível(is)</b> de obra! Volte e rode <code>terraform plan</code> e <code>terraform apply</code>.`:'Os prédios altos sobem quando você acerta de novo em outro dia. Volte amanhã pra revisar!'}${tourFin?' <br><b>🎓 Tutorial completo! +50 XP.</b> O ritmo agora é: lição → obra → questões → plan/apply. Todo distrito tem os três. Próximo: Distrito 2!':''}`)}
    ${objs.length?`<div class="card"><h3>Reveja</h3>${objs.map(o=>`<p><span class="tag">${o}</span>${esc(lessonOf(o)[1])} · ${docA(lessonOf(o)[4])}</p>`).join('')}</div>`:''}
    <div class="row"><button class="btn g" id="back">🏙️ Voltar à cidade</button></div>`);$('back').onclick=closeModal}
  show()}
