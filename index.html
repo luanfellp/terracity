@@ -15,6 +15,15 @@ a{color:var(--cy)}code,pre,.mono{font-family:VT323,ui-monospace,monospace}code{f
 .box{background:var(--g3);border:3px solid var(--k);box-shadow:0 0 0 3px var(--g2)}
 .pf{image-rendering:pixelated;width:48px;height:48px;flex:none;background:var(--sk);border:3px solid var(--k)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.ed{margin:.6rem 0}.ed-box{position:relative;border:1px solid #3a4a6a;border-radius:8px;background:#0b1220;min-height:12em;overflow:hidden}
+.ed-hl,.ed-ta{margin:0;padding:.7rem .8rem;font:16px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2;white-space:pre;letter-spacing:0;border:0;box-sizing:border-box;width:100%;min-height:inherit;height:100%}
+.ed-hl{position:absolute;inset:0;overflow:hidden;color:#d6e2ff;pointer-events:none}
+.ed-ta{position:relative;display:block;background:transparent;color:transparent;caret-color:#fff;resize:none;outline:none;overflow:auto;min-height:12em;height:100%}
+.ed-ta::selection{background:#3b5bdb88;color:transparent}.ed-box:focus-within{border-color:#7aa2ff;box-shadow:0 0 0 2px #7aa2ff44}
+.ed .tc{color:#7b8aa8;font-style:italic}.ed .ts{color:#9be28f}.ed .tn{color:#ffb86b}.ed .tk{color:#7aa2ff;font-style:normal}
+.ed-keys{display:none;gap:.3rem;margin-top:.3rem;flex-wrap:wrap}.ed-keys button{min-width:44px;min-height:44px;font:700 1.1rem ui-monospace,monospace;background:#1b2740;color:#fff;border:1px solid #3a4a6a;border-radius:8px}
+@media(max-width:900px){.ed-keys{display:flex}}
 </style>
 </head>
 <body>
@@ -162,6 +171,9 @@ table{border-collapse:collapse;width:100%;font-size:16px}td,th{padding:5px 6px;b
 <script src="js/content.js"></script>
 <script src="js/labs.js"></script>
 <script src="js/basics.js"></script>
+<script src="js/hcl.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/code-labs.js"></script>
 <script src="js/achievements.js"></script>
 <script src="js/cloud.js"></script>
 <script>
@@ -181,8 +193,8 @@ const DECOR=[[1,0],[0,1],[2,1],[1,2]];
 
 /* ================= ESTADO ================= */
 const KEY='terracity004b',DAY=864e5,INT=[0,1,3,7,16,35];
-let S;function fresh(){return{cards:{},labs:{},applied:[0,0,0,0,0,0,0,0],inited:false,xp:0,streak:{n:0,last:''},sims:[],intro:false,sound:true,ach:{},stats:{answers:0,correct:0,reviews:0,perfect:0,night:false,cmds:{}},log:[],basics:sbDef(),updatedAt:0}}
-try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S);S.stats=Object.assign(fresh().stats,S.stats);S.basics=Object.assign(sbDef(),S.basics);
+let S;function fresh(){return{cards:{},labs:{},applied:[0,0,0,0,0,0,0,0],code:codeDef(),inited:false,xp:0,streak:{n:0,last:''},sims:[],intro:false,sound:true,ach:{},stats:{answers:0,correct:0,reviews:0,perfect:0,night:false,cmds:{}},log:[],basics:sbDef(),updatedAt:0}}
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S);S.stats=Object.assign(fresh().stats,S.stats);S.basics=Object.assign(sbDef(),S.basics);S.code=Object.assign(codeDef(),S.code);
 if(S.tour===undefined){const act=Object.keys(S.cards).length+Object.keys(S.labs).length>0;S.tour=act?98:(S.inited?1:0)} /* tutorial: 0 init, 1-6 passos, 98 pulado, 99 concluído */
 function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.Cloud)Cloud.push(S)}
 const now=()=>Date.now(),$=id=>document.getElementById(id);
@@ -193,8 +205,8 @@ function grade(id,right){const c=Object.assign({},card(id)),due=isDue(id);c.seen
  if(right){c.ok++;if(due){c.b=Math.min(c.b+1,5);c.due=now()+INT[c.b]*DAY}}else{c.ko++;c.b=0;c.due=now()}S.cards[id]=c;S.stats.answers++;if(right){S.stats.correct++;if(due&&c.seen>1)S.stats.reviews++}const hr=new Date().getHours();if(hr>=23||hr<5)S.stats.night=true;tick();save();track('answer',{q:id,o:id.split('.')[0],ok:right})}
 const qOf=i=>Q.filter(x=>+x.o[0]===i+1),labsOf=i=>LABS.filter(l=>l.d===i),labsDone=i=>labsOf(i).filter(l=>S.labs[l.id]).length;
 function mastery(i){const qs=qOf(i);return qs.reduce((s,x)=>s+Math.min(card(x.id).b,3),0)/(3*qs.length)}
-const progress=i=>Math.min(1,(mastery(i)*4+labsDone(i))/6);
-const target=i=>Math.max(S.applied[i],Math.min(6,Math.floor(mastery(i)*4+1e-9)+labsDone(i)));
+const progress=i=>Math.min(1,(mastery(i)*4+built(i))/6);
+const target=i=>Math.max(S.applied[i],Math.min(6,Math.floor(mastery(i)*4+1e-9)+built(i)));
 const pending=()=>DOMS.map((d,i)=>({i,from:S.applied[i],to:target(i)})).filter(p=>p.to>p.from);
 const dueReviews=()=>Q.filter(x=>S.cards[x.id]&&S.cards[x.id].due<=now());
 const total=()=>S.applied.reduce((a,b)=>a+b,0),functional=()=>S.applied.every(n=>n>=6);
@@ -506,12 +518,13 @@ function openDistrict(i){const d=DOMS[i],ls=L.filter(l=>+l[0][0]===i+1),labs=lab
  <div class="meter"><i style="width:${Math.round(progress(i)*100)}%"></i></div>
  <p class="mu">Níveis vêm de duas fontes: <b>obras práticas</b> (+1 cada) e <b>domínio das questões</b> (até +4, sobe com revisões espaçadas).</p>
  <div class="card"><h3>🛠️ Obras práticas</h3><div class="labs">${labs.map(l=>`<button class="btn ${S.labs[l.id]?'g':'o'}" data-lab="${l.id}">${S.labs[l.id]?'✔':'🧱'} ${esc(l.title)}<br><small>${{fill:'Completar HCL',order:'Ordenar comandos',pick:'Cenário real'}[l.type]} · ${l.o}</small></button>`).join('')}</div></div>
+ ${codeCard(i)}
  <div class="row"><button class="btn g" id="go">🎯 Treinar questões (8)</button><span class="mu">Domínio das questões: ${Math.round(mastery(i)*100)}%</span></div>
  <p class="sec">📚 LIÇÕES · clique para abrir</p>${ls.map((l,n)=>{const st=objStats(l[0]);return`<details class="card"${n===0?' open':''}><summary><h3><span class="tag">${l[0]}</span>${l[1]}</h3>${st.acc!==null?`<small class="${st.acc>=.7?'ok':'no'}">${Math.round(st.acc*100)}%</small>`:''}</summary>${bub(esc(ENG[l[0]]))}<p>${l[2]}</p>${l[3]?`<pre class="code">${esc(l[3])}</pre>`:''}<p class="mu">${docA(l[4])}${st.acc!==null?` · acerto ${Math.round(st.acc*100)}%`:''}</p></details>`}).join('')}
  <div class="row"><button class="btn g" id="go2">🎯 Treinar questões</button></div>`);
 if(i===0)tourHL();
  const go=()=>{if(i===0&&S.tour===6){S.tour=99;S.xp+=50;tourFin=true;save();track('tour',{})}const qs=qOf(i),due=shuffle(qs.filter(x=>isDue(x.id))).sort((a,b)=>card(a.id).b-card(b.id).b),rest=shuffle(qs.filter(x=>!isDue(x.id)));quiz([...due,...rest].slice(0,8),'Treino · '+d.n)};
- $('go').onclick=go;$('go2').onclick=go;document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>lab(LABS.find(l=>l.id===b.dataset.lab),i))}
+ $('go').onclick=go;$('go2').onclick=go;document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>lab(LABS.find(l=>l.id===b.dataset.lab),i));document.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>codeLab(CODE_LABS.find(c=>c.id===b.dataset.code),i))}
 
 /* ---------- obra prática ---------- */
 function lab(l,di){if(S.tour===2)S.tour=3;let tries=0;const done=!!S.labs[l.id];let order=[],pool=l.type==='order'?shuffle([...l.seq,...(l.extra||[])]):[],sel=null,opts=l.type==='pick'?shuffle(l.a.map((_,k)=>k)):[];
@@ -673,7 +686,7 @@ $('acct').onclick=()=>{
   finally{if($('pw'))$('pw').value='';if($('lsub'))$('lsub').disabled=false}}};
 async function onUser(u){acctUI();if(!u)return;if($('lf'))closeModal();
  try{const r=await Cloud.pull();
-  if(r&&r.data&&(r.xp>S.xp||(r.xp===S.xp&&(r.data.updatedAt||0)>S.updatedAt))){const log=S.log;S=Object.assign(fresh(),r.data);S.stats=Object.assign(fresh().stats,S.stats);S.basics=Object.assign(sbDef(),S.basics);S.log=log;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload();return}
+  if(r&&r.data&&(r.xp>S.xp||(r.xp===S.xp&&(r.data.updatedAt||0)>S.updatedAt))){const log=S.log;S=Object.assign(fresh(),r.data);S.stats=Object.assign(fresh().stats,S.stats);S.basics=Object.assign(sbDef(),S.basics);S.code=Object.assign(codeDef(),S.code);S.log=log;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload();return}
   await Cloud.push(S,true);Cloud.event('login',{});say(`Bem-vindo(a), <b>${esc(uname(u))}</b>! Sua cidade está salva na nuvem.`,true)}
  catch(e){say('Não consegui sincronizar com a nuvem agora. Seu progresso continua salvo neste navegador.',true)}}
 
