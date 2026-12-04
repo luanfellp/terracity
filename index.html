@@ -46,6 +46,12 @@ a{color:var(--cy)}code,pre,.mono{font-family:VT323,ui-monospace,monospace}code{f
 .tourhl{outline:3px solid var(--ye);outline-offset:2px;animation:tp .9s steps(2) infinite}@keyframes tp{50%{outline-color:transparent}}
 .tskip{font:13px VT323,monospace;background:none;border:0;color:var(--g2);text-decoration:underline;cursor:pointer;padding:0 0 0 6px}.tc{border-color:var(--ye)}
 @media (prefers-reduced-motion:reduce){.tourhl{animation:none}}
+/* ---- Escola ---- */
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.blds{font-size:30px;min-height:44px;letter-spacing:2px}
+.srow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;background:var(--k);border:3px solid var(--g2);padding:8px 10px;margin:6px 0}
+.srow.right{border-color:var(--lg)}.srow.wrong{border-color:#ff7a8a}.srow .why{grid-column:1/-1;font-size:15px}.srow .sbt{display:flex;gap:6px}.srow .btn{font-size:14px;padding:4px 8px}
+#side #bSchool small{margin-left:auto;color:var(--wh)}
+@media (max-width:900px){.duo2{grid-template-columns:1fr}.srow{grid-template-columns:1fr}}
 /* ---- refinamento de UI ---- */
 #hud{gap:8px;box-shadow:0 3px 0 #0006;position:sticky;top:0;z-index:4}
 #hud .t{font-size:12px;letter-spacing:1px;text-shadow:2px 2px 0 var(--k)}
@@ -103,6 +109,7 @@ details.card>summary h3{margin:0;flex:1}details.card>summary::after{content:'▸
 <button class="btn g big" id="bRev">🔁 Revisão do dia</button>
 <button class="btn o big" id="bSim">👾 Simulado (chefão)</button>
 <h4>ACOMPANHAR</h4>
+<button class="btn g big" id="bSchool">🎓 Escola do Engenheiro <small id="sbp"></small></button>
 <div class="duo"><button class="btn p" id="bCity">🏛️ Cidade</button><button class="btn" id="bPan">📊 Domínios</button><button class="btn" id="bAch">🏅 Conquistas</button><button class="btn" id="bEvo">📈 Evolução</button></div>
 <h4>AJUDA</h4>
 <button class="btn d" id="bHow">❔ Como jogar</button>
@@ -154,6 +161,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}td,th{padding:5px 6px;b
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/content.js"></script>
 <script src="js/labs.js"></script>
+<script src="js/basics.js"></script>
 <script src="js/achievements.js"></script>
 <script src="js/cloud.js"></script>
 <script>
@@ -173,8 +181,8 @@ const DECOR=[[1,0],[0,1],[2,1],[1,2]];
 
 /* ================= ESTADO ================= */
 const KEY='terracity004b',DAY=864e5,INT=[0,1,3,7,16,35];
-let S;function fresh(){return{cards:{},labs:{},applied:[0,0,0,0,0,0,0,0],inited:false,xp:0,streak:{n:0,last:''},sims:[],intro:false,sound:true,ach:{},stats:{answers:0,correct:0,reviews:0,perfect:0,night:false,cmds:{}},log:[],updatedAt:0}}
-try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S);S.stats=Object.assign(fresh().stats,S.stats);
+let S;function fresh(){return{cards:{},labs:{},applied:[0,0,0,0,0,0,0,0],inited:false,xp:0,streak:{n:0,last:''},sims:[],intro:false,sound:true,ach:{},stats:{answers:0,correct:0,reviews:0,perfect:0,night:false,cmds:{}},log:[],basics:sbDef(),updatedAt:0}}
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S);S.stats=Object.assign(fresh().stats,S.stats);S.basics=Object.assign(sbDef(),S.basics);
 if(S.tour===undefined){const act=Object.keys(S.cards).length+Object.keys(S.labs).length>0;S.tour=act?98:(S.inited?1:0)} /* tutorial: 0 init, 1-6 passos, 98 pulado, 99 concluído */
 function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.Cloud)Cloud.push(S)}
 const now=()=>Date.now(),$=id=>document.getElementById(id);
@@ -421,8 +429,9 @@ function hud(){$('hxp').textContent='⭐ XP '+S.xp;$('hst').textContent='🔥 '+
  $('hcity').textContent='🏙️ '+total()+'/48';$('bRev').textContent='🔁 Revisão do dia ('+d+')';$('snd').textContent=S.sound?'🔊':'🔇';
  {const pr=DOMS.map((x,k)=>progress(k)),rec=S.inited?pr.indexOf(Math.min(...pr)):-1,IC=['📘','🔌','🔄','🧩','📦','🗄️','🛠️','☁️'];
  $('lots').innerHTML=DOMS.map((x,k)=>`<button class="btn d${k===rec?' rec':''}" data-i="${k}" title="${esc(x.full)}${k===rec?' · recomendado':''}"><span class="ln"><b>${k+1}</b>${IC[k]} ${esc(x.n)}</span><span class="pips">${[0,1,2,3,4,5].map(n=>`<i class="${n<S.applied[k]?'on':n<target(k)?'nx':''}"></i>`).join('')}</span></button>`).join('')+`<button class="btn c" data-i="8"><span class="ln">🏛️ Centro · ${total()}/48</span><div class="bar"><i style="width:${Math.round(total()/48*100)}%"></i></div></button>`}
- tourHL();const p=pending(),seen=Object.keys(S.cards).length+Object.keys(S.labs).length;
- if(tourOn()&&S.tour>=1)tourSay();else if(!S.inited&&!seen)say('Opa! Eu sou o Engenheiro. A cidade está <b>sem energia</b>: falta a usina (o provider). Digite <code>terraform init</code> no terminal aí embaixo.');
+ {const n=Object.keys(S.basics.done).length;$('sbp').textContent=n>=BASICS.length?'✔':n+'/'+BASICS.length}
+ tourHL();const p=pending(),seen=Object.keys(S.cards).filter(k=>k[0]!=='f').length+Object.keys(S.labs).length;
+ if(tourOn()&&S.tour>=1)tourSay();else if(!S.inited&&!seen)say('Opa! Eu sou o Engenheiro. A cidade está <b>sem energia</b>: falta a usina (o provider). Digite <code>terraform init</code> no terminal aí embaixo. Nunca viu Terraform? Abra a <b>🎓 Escola</b> ao lado.');
  else if(!seen)say('Luz na cidade! Agora clique num distrito (1 a 8). Cada um é um domínio da prova: tem lição, obras práticas e questões.');
  else if(p.length&&!S.inited)say('Tem obra aprovada, mas o diretório não foi inicializado. <code>terraform init</code> primeiro!');
  else if(p.length)say(`Tem <b>${p.reduce((s,x)=>s+x.to-x.from,0)} mudança(s)</b> aprovadas na prancheta. Rode <code>terraform plan</code> pra ver a maquete e <code>terraform apply</code> pra construir.`);
@@ -550,7 +559,7 @@ function quiz(list,label){let n=0,right=0;const missed=[],queue=list.slice(),ret
  function done(){document.onkeydown=null;if(right===totalQ&&totalQ>=8)S.stats.perfect++;track('round',{right,total:totalQ});save();const p=pending(),lv=p.reduce((s,x)=>s+x.to-x.from,0),objs=[...new Set(missed.map(x=>x.o))];
   modal(label+' · fim',`${bub(`Acertos de primeira: <b>${right}/${totalQ}</b>. ${lv?`Aprovei <b>+${lv} nível(is)</b> de obra! Volte e rode <code>terraform plan</code> e <code>terraform apply</code>.`:'Os prédios altos sobem quando você acerta de novo em outro dia. Volte amanhã pra revisar!'}${tourFin?' <br><b>🎓 Tutorial completo! +50 XP.</b> O ritmo agora é: lição → obra → questões → plan/apply. Todo distrito tem os três. Próximo: Distrito 2!':''}`)}
    ${objs.length?`<div class="card"><h3>Reveja</h3>${objs.map(o=>`<p><span class="tag">${o}</span>${esc(lessonOf(o)[1])} · ${docA(lessonOf(o)[4])}</p>`).join('')}</div>`:''}
-   <div class="row"><button class="btn g" id="back">🏙️ Voltar à cidade</button></div>`);$('back').onclick=closeModal}
+   <div class="row"><button class="btn g" id="back">🏙️ Voltar à cidade</button></div>`);$('back').onclick=closeModal;if(window.TC_quizEnd)TC_quizEnd(label,right,totalQ)}
  show()}
 $('bRev').onclick=()=>{const d=shuffle(dueReviews()).slice(0,15);if(!d.length){modal('Revisão do dia',bub('Nada vencido agora! 🎉 Treine um distrito novo ou faça uma obra prática. As questões voltam em 1, 3, 7, 16 e 35 dias.'));return}quiz(d,'Revisão do dia (domínios misturados)')};
 
@@ -610,11 +619,12 @@ function how(){modal('Como jogar',`${bub('Fala! Eu sou o <b>Engenheiro</b>. A ge
  <div class="card"><h3>🔁 Revisão espaçada</h3><p>As questões voltam em 1, 3, 7, 16 e 35 dias, misturando domínios. Os prédios mais altos só sobem quando você acerta em dias diferentes, e é isso que fixa o conteúdo.</p></div>
  <div class="card"><h3>👾 Simulado</h3><p>Formato da prova: cronômetro, marcação para revisar e relatório por domínio.</p></div>
  <div class="card"><h3>🏅 Conquistas, 📈 evolução e 👤 conta</h3><p>Desbloqueie conquistas jogando e acompanhe sua evolução dia a dia. Com login, o progresso e o histórico ficam salvos na nuvem e aparecem em qualquer aparelho.</p></div>
- <div class="row"><button class="btn g" id="start">Bora construir!</button></div>`);$('start').onclick=closeModal;S.intro=true;save()}
-$('bHow').onclick=how;
+ <div class="card"><h3>🎓 Escola do Engenheiro</h3><p>Nunca usou Terraform? Faça os <b>8 capítulos rápidos</b> (o que é, por que usar, fluxo, state, comandos) com mini-jogos antes de construir. Dá pra voltar depois.</p></div>
+ <div class="row"><button class="btn g" id="start">Já sei, bora construir!</button><button class="btn o" id="school">🎓 Começar pelo básico</button></div>`);$('start').onclick=closeModal;$('school').onclick=()=>{S.intro=true;save();openSchool()};S.intro=true;save()}
+$('bHow').onclick=how;$('bSchool').onclick=openSchool;
 
 /* ================= CONQUISTAS ================= */
-const HLP={total,functional,labsTotal:LABS.length,objectivesTotal:L.length,objectivesSeen:()=>new Set(Object.keys(S.cards).map(k=>k.split('.')[0])).size};
+const HLP={total,functional,labsTotal:LABS.length,objectivesTotal:L.length,objectivesSeen:()=>{const ok=new Set(L.map(l=>l[0]));return new Set(Object.keys(S.cards).map(k=>k.split('.')[0]).filter(o=>ok.has(o))).size}};
 let achBusy=false,toastOn=false;const toastQ=[];
 function track(type,p){p=p||{};S.log.push([Date.now(),type,'ok' in p?(p.ok?1:0):null,p.pct??p.levels??null]);if(S.log.length>3000)S.log.splice(0,S.log.length-3000);
  if(window.Cloud)Cloud.event(type,p);if(type!=='achievement')checkAch()}
@@ -663,7 +673,7 @@ $('acct').onclick=()=>{
   finally{if($('pw'))$('pw').value='';if($('lsub'))$('lsub').disabled=false}}};
 async function onUser(u){acctUI();if(!u)return;if($('lf'))closeModal();
  try{const r=await Cloud.pull();
-  if(r&&r.data&&(r.xp>S.xp||(r.xp===S.xp&&(r.data.updatedAt||0)>S.updatedAt))){const log=S.log;S=Object.assign(fresh(),r.data);S.stats=Object.assign(fresh().stats,S.stats);S.log=log;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload();return}
+  if(r&&r.data&&(r.xp>S.xp||(r.xp===S.xp&&(r.data.updatedAt||0)>S.updatedAt))){const log=S.log;S=Object.assign(fresh(),r.data);S.stats=Object.assign(fresh().stats,S.stats);S.basics=Object.assign(sbDef(),S.basics);S.log=log;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload();return}
   await Cloud.push(S,true);Cloud.event('login',{});say(`Bem-vindo(a), <b>${esc(uname(u))}</b>! Sua cidade está salva na nuvem.`,true)}
  catch(e){say('Não consegui sincronizar com a nuvem agora. Seu progresso continua salvo neste navegador.',true)}}
 

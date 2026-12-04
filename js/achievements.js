@@ -25,6 +25,11 @@ const ACH = [
   { c: 'sim_full',     i: '🐉', t: 'Prova completa',       d: 'Fazer 70% ou mais no simulado completo.',              f: S => S.sims.some(s => s.n >= 57 && s.pct >= 70) },
   { c: 'sim_ace',      i: '🧠', t: 'Pronto pra prova',     d: 'Fazer 90% ou mais no simulado completo.',              f: S => S.sims.some(s => s.n >= 57 && s.pct >= 90) },
   { c: 'tour',         i: '🎓', t: 'Aluno do Engenheiro',  d: 'Concluir o tutorial: init, plan, apply e as primeiras questões.', f: S => S.tour === 99 },
+  { c: 'school_first',  i: '🎒', t: 'Primeiro dia de aula', d: 'Concluir um capítulo da Escola do Engenheiro.',       f: S => S.basics && Object.keys(S.basics.done).length >= 1 },
+  { c: 'school_all',    i: '🎓', t: 'Formado pelo Engenheiro', d: 'Concluir os 8 capítulos da Escola.',               f: S => S.basics && typeof BASICS !== 'undefined' && Object.keys(S.basics.done).length >= BASICS.length },
+  { c: 'idempotent',    i: '♻️', t: 'Idempotente',          d: 'Ver o apply responder No changes na Escola.',          f: S => S.basics && S.basics.twice === 1 },
+  { c: 'drift_hunter',  i: '🕵️', t: 'Caçador de drift',     d: 'Resolver o drift no capítulo de state.',               f: S => S.basics && S.basics.drift === 1 },
+  { c: 'tool_picker',   i: '🧰', t: 'Caixa de ferramentas', d: 'Acertar de primeira a escolha das ferramentas de IaC.', f: S => S.basics && S.basics.tools === 1 },
   { c: 'xp_1000',      i: '⭐', t: 'Mil XP',               d: 'Juntar 1.000 XP.',                                     f: S => S.xp >= 1000 },
   { c: 'xp_5000',      i: '🌟', t: 'Lenda da obra',        d: 'Juntar 5.000 XP.',                                     f: S => S.xp >= 5000 }
 ];

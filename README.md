@@ -11,6 +11,7 @@ You build an isometric city by running `terraform init`, `plan` and `apply` in a
 
 ## Features
 
+- **🎓 Engineer's School (optional):** 8 short chapters with mini-games for Terraform beginners: what it is, why IaC, declarative vs imperative and idempotency, Write → Plan → Apply, HCL anatomy, state and drift, Terraform vs other tools, essential commands and a final challenge. Earns XP and achievements without changing district levels.
 - **Guided tutorial:** the Engineer walks you through `init` → first practical lab → `plan` → `apply` → first quiz, step by step (can be skipped).
 - **8 districts**, one for each official domain of the 004 exam, with a lesson for every objective and a link to the HashiCorp docs.
 - **Resource → building:** `aws_instance` (t3.micro = house, m5.large = tower, c5.4xlarge = skyscraper), `aws_s3_bucket` = silo, `aws_db_instance` = dome, `aws_lb` = plaza. Provider = power plant, state = registry office.
@@ -25,6 +26,7 @@ You build an isometric city by running `terraform init`, `plan` and `apply` in a
 index.html                  game engine (city, terminal, quiz, mock exam, tutorial)
 js/content.js               lessons and questions per official objective
 js/labs.js                  Engineer dialogue and practical labs
+js/basics.js                Engineer's School: fundamentals chapters, mini-games and questions
 js/achievements.js          achievements
 js/cloud.js                 login, sync and event log (Supabase)
 js/config.example.js        config template (the real js/config.js is git-ignored)
