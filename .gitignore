@@ -1,0 +1,36 @@
+# Configuração local com as chaves do Supabase (gerada no deploy a partir dos secrets)
+js/config.js
+
+# Segredos e variáveis de ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+
+# Dependências e builds
+node_modules/
+_site/
+dist/
+
+# Logs (o TF_LOG_PATH do jogo é de mentira, mas nunca se sabe 😉)
+*.log
+tf.log
+
+# Terraform, caso o repositório ganhe infraestrutura no futuro
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

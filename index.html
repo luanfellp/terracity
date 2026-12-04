@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TerraCity 004: Terraform Associate em pixel art</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--k:#1a1c2c;--pu:#5d275d;--rd:#b13e53;--or:#ef7d57;--ye:#ffcd75;--lg:#a7f070;--gr:#38b764;--tl:#257179;--nv:#29366f;--bl:#3b5dc9;--sk:#41a6f6;--cy:#73eff7;--wh:#f4f4f4;--g1:#94b0c2;--g2:#566c86;--g3:#333c57}
+*{box-sizing:border-box}html,body{margin:0;background:var(--k);color:var(--wh);font:18px/1.35 "Pixelify Sans",system-ui,sans-serif}
+a{color:var(--cy)}code,pre,.mono{font-family:VT323,ui-monospace,monospace}code{font-size:1.15em;color:var(--lg)}
+.btn{font:inherit;font-size:16px;color:var(--wh);background:var(--bl);border:3px solid var(--k);box-shadow:inset -3px -3px 0 #0005,inset 3px 3px 0 #fff3;padding:6px 12px;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}.btn:active{box-shadow:inset 3px 3px 0 #0005}.btn:disabled{opacity:.45;cursor:default}.btn:focus-visible{outline:3px solid var(--ye)}
+.btn.g{background:var(--gr)}.btn.o{background:var(--or)}.btn.d{background:var(--g3)}.btn.r{background:var(--rd)}.btn.p{background:var(--pu)}
+.box{background:var(--g3);border:3px solid var(--k);box-shadow:0 0 0 3px var(--g2)}
+.pf{image-rendering:pixelated;width:48px;height:48px;flex:none;background:var(--sk);border:3px solid var(--k)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;background:var(--nv);border-bottom:3px solid var(--k)}
+#hud .t{font:13px "Press Start 2P",monospace;color:var(--ye);margin-right:auto}#hud span{white-space:nowrap}
+#wrap{max-width:1200px;margin:0 auto;padding:12px}
+#stage{position:relative}
+#city{display:block;width:100%;aspect-ratio:8/5;image-rendering:pixelated;border:3px solid var(--k);box-shadow:0 0 0 3px var(--g2);cursor:pointer;background:#29366f}
+#eng{position:absolute;left:12px;bottom:12px;display:flex;gap:10px;align-items:flex-end;max-width:min(560px,calc(100% - 24px));cursor:pointer}
+#eng canvas{width:84px;height:84px;image-rendering:pixelated;background:var(--sk);border:3px solid var(--k);box-shadow:0 0 0 3px var(--wh);flex:none}
+#say{background:var(--wh);color:var(--k);border:3px solid var(--k);padding:8px 11px;font-size:16px;line-height:1.3;position:relative;min-height:48px}
+#say b{color:var(--rd)}#say code{color:var(--bl)}
+#say::before{content:"";position:absolute;left:-11px;bottom:12px;border:8px solid transparent;border-right-color:var(--k)}
+#say .who{font:10px "Press Start 2P",monospace;color:var(--g2);display:block;margin-bottom:3px}
+#tip{position:absolute;pointer-events:none;padding:4px 8px;background:var(--k);border:2px solid var(--ye);font-size:15px;display:none;max-width:280px}
+#banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);font:14px/1.6 "Press Start 2P",monospace;background:var(--ye);color:var(--k);padding:8px 14px;border:3px solid var(--k);display:none;text-align:center}
+#lots{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:12px 0}
+#lots .btn{font-size:14px;padding:6px 5px;line-height:1.15;text-align:left}
+#lots .bar{height:6px;background:var(--k);margin-top:5px}#lots .bar i{display:block;height:100%;background:var(--lg)}
+#bottom{display:grid;grid-template-columns:1fr 300px;gap:12px}
+#term{display:flex;flex-direction:column;height:310px;background:var(--k)}
+#tlog{flex:1;overflow:auto;padding:8px 10px;font:20px/1.05 VT323,monospace;white-space:pre-wrap}
+#tlog .ok{color:var(--lg)}#tlog .er{color:#ff7a8a}#tlog .mu{color:var(--g1)}#tlog .ye{color:var(--ye)}#tlog .cy{color:var(--cy)}
+#tin{display:flex;align-items:center;border-top:3px solid var(--g3);padding:4px 8px;font:20px VT323,monospace}
+#tin input{flex:1;background:none;border:0;color:var(--wh);font:inherit;outline:none;padding:4px}
+#quick{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;border-top:3px solid var(--g3)}#quick .btn{font:18px VT323,monospace;padding:2px 8px}
+#side{display:flex;flex-direction:column;gap:8px;padding:12px}#side .btn{text-align:left}#side small{color:var(--g1);font-size:14px}
+@media (max-width:900px){#lots{grid-template-columns:repeat(3,1fr)}#bottom{grid-template-columns:1fr}#eng canvas{width:60px;height:60px}#say{font-size:14px}}
+</style>
+<div id="hud"><span class="t">▞ TERRACITY 004</span><span id="hxp">⭐ XP 0</span><span id="hst">🔥 0 dias</span><span id="hdue">🔁 0 revisões</span><span id="hcity">🏙️ 0/48</span><button class="btn p" id="acct">👤 Entrar</button><button class="btn d" id="snd" aria-label="Ligar ou desligar som">🔊</button></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="wrap">
+<div id="stage">
+<canvas id="city" width="480" height="300" aria-label="Cidade isométrica em pixel art. Cada distrito é um domínio da prova."></canvas>
+<div id="banner"></div><div id="tip"></div>
+<div id="eng" title="Clique para pular a fala"><canvas id="face" width="24" height="24" aria-hidden="true"></canvas><div id="say" aria-live="polite"><span class="who">ENGENHEIRO</span><span id="sayt"></span></div></div>
+</div>
+<div id="lots"></div>
+<div id="bottom">
+<div id="term" class="box"><div id="tlog" aria-live="polite"></div>
+<div id="tin"><span style="color:var(--lg)">eng@terracity:~$&nbsp;</span><input id="cmd" autocomplete="off" spellcheck="false" aria-label="Comando do terminal" placeholder="terraform init"></div>
+<div id="quick"></div></div>
+<div id="side" class="box">
+<button class="btn g" id="bRev">🔁 Revisão do dia</button>
+<button class="btn o" id="bSim">👾 Simulado (chefão)</button>
+<button class="btn p" id="bCity">🏛️ Status da cidade</button>
+<button class="btn" id="bPan">📊 Painel de domínio</button>
+<button class="btn" id="bAch">🏅 Conquistas</button>
+<button class="btn" id="bEvo">📈 Evolução</button>
+<button class="btn d" id="bHow">❔ Como jogar</button>
+<small>Baseado nos objetivos oficiais da <b>Terraform Associate 004</b> (Terraform 1.12) e na documentação da HashiCorp. Questões originais, em inglês como na prova.</small>
+</div></div></div>
+
+<style>
+#modal{position:fixed;inset:0;background:#1a1c2ccc;display:flex;align-items:flex-start;justify-content:center;padding:18px 10px;overflow:auto;z-index:5}
+#modal[hidden]{display:none}
+.win{width:min(880px,100%);background:var(--g3);border:3px solid var(--k);box-shadow:0 0 0 3px var(--g2),8px 8px 0 #0008}
+.win>header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--nv);border-bottom:3px solid var(--k)}
+.win>header h2{margin:0;flex:1;font:13px/1.6 "Press Start 2P",monospace;color:var(--ye)}
+#mb{padding:14px 16px 18px}
+.card{background:var(--k);border:3px solid var(--g2);padding:10px 12px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:18px;color:var(--cy)}.card p{margin:5px 0}
+.tag{display:inline-block;font:11px "Press Start 2P",monospace;background:var(--pu);padding:3px 6px;margin-right:6px;vertical-align:middle}
+.bub{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.bub div{background:var(--wh);color:var(--k);padding:7px 10px;border:3px solid var(--k);font-size:16px;flex:1}.bub code{color:var(--bl)}
+pre.code{background:#0f1020;border-left:4px solid var(--gr);padding:8px 10px;margin:8px 0;font-size:20px;line-height:1.1;overflow:auto;white-space:pre}
+pre.code select{font:19px VT323,monospace;background:var(--nv);color:var(--ye);border:2px solid var(--ye);padding:0 2px;cursor:pointer}
+pre.code select.right{border-color:var(--lg);background:#1e4d36}pre.code select.wrong{border-color:#ff7a8a;background:#4d1e2a}
+.q{font-size:19px;margin:10px 0}
+.opt{display:flex;gap:10px;width:100%;text-align:left;margin:7px 0;background:var(--nv);font-size:17px}
+.opt .mk{font-family:VT323,monospace;font-size:22px;color:var(--ye);min-width:22px}
+.opt.sel{background:var(--bl);outline:3px solid var(--ye)}.opt.right{background:var(--gr)}.opt.wrong{background:var(--rd)}
+.fb{margin-top:12px;padding:10px 12px;border:3px solid var(--k)}.fb.ok{background:#1e4d36}.fb.no{background:#4d1e2a}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.meter{height:12px;background:var(--k);border:2px solid var(--g2);margin:4px 0}.meter i{display:block;height:100%;background:var(--lg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px;margin:10px 0}
+.grid .btn{padding:4px 0;font:18px VT323,monospace}.grid .ans{background:var(--tl)}.grid .flag{background:var(--or)}.grid .cur{outline:3px solid var(--ye)}
+.pool,.seq{display:flex;flex-direction:column;gap:6px;margin:8px 0}.pool .btn,.seq .btn{font:20px VT323,monospace;text-align:left}
+.seq{min-height:60px;background:#0f1020;padding:8px;border:3px dashed var(--g2)}
+.labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.labs .btn{text-align:left}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{padding:5px 6px;border-bottom:2px solid var(--k);text-align:left}
+.mu{color:var(--g1)}.ok{color:var(--lg)}.no{color:#ff7a8a}.ye{color:var(--ye)}
+.inp{width:100%;font:18px "Pixelify Sans",sans-serif;background:var(--nv);color:var(--wh);border:3px solid var(--g2);padding:6px 8px;margin-top:4px}.inp:focus{outline:3px solid var(--ye)}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:10px}
+.ach{display:flex;gap:10px;align-items:center;background:var(--k);border:3px solid var(--g2);padding:8px;opacity:.55}.ach.got{opacity:1;border-color:var(--ye)}
+.ach .ti{font-size:28px}.ach b{display:block}.ach small{display:block;color:var(--g1);font-size:14px}
+.chart{display:flex;gap:4px;height:200px;background:var(--k);padding:8px;border:3px solid var(--g2);margin:10px 0}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.chart .area{flex:1;width:100%;display:flex;align-items:flex-end}
+.chart .stk{width:100%;background:var(--rd);display:flex;flex-direction:column;justify-content:flex-end}.chart .stk i{display:block;background:var(--lg)}
+.chart small{font-size:11px;color:var(--g1)}.chart em{font-style:normal;font-size:11px;white-space:nowrap}
+#toast{position:fixed;right:16px;top:16px;z-index:9;display:flex;gap:10px;align-items:center;background:var(--ye);color:var(--k);border:3px solid var(--k);box-shadow:0 0 0 3px var(--wh),6px 6px 0 #0008;padding:8px 12px;max-width:330px;transform:translateY(-160%);transition:transform .25s}
+#toast.on{transform:none}#toast .ti{font-size:32px}#toast small{display:block;font:9px/1.5 "Press Start 2P",monospace}#toast b{display:block;font-size:18px}#toast .d{font-size:14px}
+</style>
+<div id="modal" hidden role="dialog" aria-modal="true"><div class="win"><header><h2 id="mt"></h2><button class="btn r" id="mx">✕ Cidade</button></header><div id="mb"></div></div></div>
+
+<script src="js/config.js" onerror="window.TC_CONFIG=null"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/content.js"></script>
+<script src="js/labs.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/cloud.js"></script>
+<script>
+/* ================= DISTRITOS ================= */
+const DOMS=[
+ {n:'IaC',full:'1 · Conceitos de IaC',a:'iac',pal:['#ffe3a8','#e8b860','#a87838']},
+ {n:'Fundamentos',full:'2 · Providers e state',a:'core',pal:['#b8e0ff','#41a6f6','#3b5dc9']},
+ {n:'Workflow',full:'3 · Workflow principal',a:'flow',pal:['#ffffff','#d0dce8','#94b0c2']},
+ {n:'Configuração',full:'4 · Configuração',a:'cfg',pal:['#6a7c96','#333c57','#1a1c2c']},
+ {n:'Módulos',full:'5 · Módulos',a:'mod',pal:['#ffc0a0','#ef7d57','#b13e53']},
+ {n:'State',full:'6 · Gerenciamento de state',a:'state',pal:['#b8f0c8','#38b764','#257179']},
+ {n:'Manutenção',full:'7 · Manter a infraestrutura',a:'ops',pal:['#d8a8e0','#9a5aa8','#5d275d']},
+ {n:'HCP',full:'8 · HCP Terraform',a:'hcp',pal:['#d0ffff','#73eff7','#41a6f6']}];
+const BLOCK=[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,1]]; // bloco (bx,by) de cada distrito; centro (1,1) = núcleo
+const SLOT={A:[0,0],B:[2,0],C:[0,2],D:[2,2],E:[1,1]};
+const DECOR=[[1,0],[0,1],[2,1],[1,2]];
+
+/* ================= ESTADO ================= */
+const KEY='terracity004b',DAY=864e5,INT=[0,1,3,7,16,35];
+let S;function fresh(){return{cards:{},labs:{},applied:[0,0,0,0,0,0,0,0],inited:false,xp:0,streak:{n:0,last:''},sims:[],intro:false,sound:true,ach:{},stats:{answers:0,correct:0,reviews:0,perfect:0,night:false,cmds:{}},log:[],updatedAt:0}}
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}S=Object.assign(fresh(),S);S.stats=Object.assign(fresh().stats,S.stats);
+function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.Cloud)Cloud.push(S)}
+const now=()=>Date.now(),$=id=>document.getElementById(id);
+const card=id=>S.cards[id]||{b:0,due:0,ok:0,ko:0,seen:0};
+const isDue=id=>{const c=S.cards[id];return !c||c.due<=now()};
+function tick(){const d=new Date(),t=d.toDateString(),y=new Date(d-DAY).toDateString();if(S.streak.last!==t){S.streak.n=S.streak.last===y?S.streak.n+1:1;S.streak.last=t}}
+function grade(id,right){const c=Object.assign({},card(id)),due=isDue(id);c.seen++;
+ if(right){c.ok++;if(due){c.b=Math.min(c.b+1,5);c.due=now()+INT[c.b]*DAY}}else{c.ko++;c.b=0;c.due=now()}S.cards[id]=c;S.stats.answers++;if(right){S.stats.correct++;if(due&&c.seen>1)S.stats.reviews++}const hr=new Date().getHours();if(hr>=23||hr<5)S.stats.night=true;tick();save();track('answer',{q:id,o:id.split('.')[0],ok:right})}
+const qOf=i=>Q.filter(x=>+x.o[0]===i+1),labsOf=i=>LABS.filter(l=>l.d===i),labsDone=i=>labsOf(i).filter(l=>S.labs[l.id]).length;
+function mastery(i){const qs=qOf(i);return qs.reduce((s,x)=>s+Math.min(card(x.id).b,3),0)/(3*qs.length)}
+const progress=i=>Math.min(1,(mastery(i)*4+labsDone(i))/6);
+const target=i=>Math.max(S.applied[i],Math.min(6,Math.floor(mastery(i)*4+1e-9)+labsDone(i)));
+const pending=()=>DOMS.map((d,i)=>({i,from:S.applied[i],to:target(i)})).filter(p=>p.to>p.from);
+const dueReviews=()=>Q.filter(x=>S.cards[x.id]&&S.cards[x.id].due<=now());
+const total=()=>S.applied.reduce((a,b)=>a+b,0),functional=()=>S.applied.every(n=>n>=6);
+function objStats(o){let ok=0,ko=0;Q.filter(x=>x.o===o).forEach(x=>{const c=card(x.id);ok+=c.ok;ko+=c.ko});return{ok,ko,acc:ok+ko?ok/(ok+ko):null}}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const pickR=a=>a[Math.random()*a.length|0];
+
+/* recursos Terraform de cada distrito por nível (é isso que o plan mostra) */
+function resAt(i,L){const a=DOMS[i].a,r={};
+ if(L>=1)r[`aws_instance.${a}_web`]={instance_type:L>=3?'m5.large':'t3.micro',ami:'ami-0c55b159'};
+ if(L>=2)r[`aws_s3_bucket.${a}_assets`]={bucket:`terracity-${a}-assets`};
+ if(L>=4)r[`aws_db_instance.${a}_db`]={engine:'postgres',instance_class:'db.t3.micro'};
+ if(L>=5)r[`aws_lb.${a}_lb`]={load_balancer_type:'application'};
+ if(L>=6)r[`aws_instance.${a}_hq`]={instance_type:'c5.4xlarge',ami:'ami-0c55b159'};return r}
+
+/* ================= SOM 8-BIT ================= */
+let AC=null,lastBlip=0;
+function blip(f=440,d=.05,type='square',v=.03){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const jingle=ok=>ok?[523,659,784].forEach((f,i)=>setTimeout(()=>blip(f,.08,'square',.04),i*70)):[300,220].forEach((f,i)=>setTimeout(()=>blip(f,.12,'sawtooth',.03),i*90));
+
+/* ================= ENGENHEIRO (retrato) ================= */
+function drawFace(c,talk,blink){const x=c.getContext('2d');x.clearRect(0,0,24,24);const P=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+ P(0,0,24,24,'#41a6f6');P(0,18,24,6,'#3b5dc9');
+ P(4,19,16,5,'#ef7d57');P(6,21,12,1,'#f4f4f4');P(10,19,4,5,'#3b5dc9');P(11,19,2,2,'#f4f4f4'); // colete e camisa
+ P(8,17,8,2,'#d8956a'); // pescoço
+ P(6,9,12,9,'#f4b48a');P(5,11,1,3,'#d8956a');P(18,11,1,3,'#d8956a'); // rosto e orelhas
+ P(7,2,10,1,'#ffcd75');P(6,3,12,5,'#ffcd75');P(4,7,16,2,'#ffcd75');P(4,8,16,1,'#c08a40');P(11,2,2,6,'#ffe9a8');P(8,4,1,2,'#fff4d0'); // capacete
+ P(8,10,3,1,'#6b3e2e');P(13,10,3,1,'#6b3e2e'); // sobrancelhas
+ if(blink){P(9,12,2,1,'#1a1c2c');P(13,12,2,1,'#1a1c2c')}else{P(9,11,2,2,'#1a1c2c');P(13,11,2,2,'#1a1c2c');P(9,11,1,1,'#f4f4f4');P(13,11,1,1,'#f4f4f4')}
+ P(11,13,2,2,'#d8956a');P(8,15,8,1,'#6b3e2e');P(7,16,2,1,'#6b3e2e');P(15,16,2,1,'#6b3e2e'); // nariz e bigode
+ if(talk){P(10,16,4,2,'#5d275d');P(11,17,2,1,'#b13e53')}else P(10,16,4,1,'#5d275d')}
+const face=$('face');let typing=null,talkT=0;
+const tmp=document.createElement('canvas');tmp.width=tmp.height=24;drawFace(tmp,false,false);const FACE=tmp.toDataURL();
+const bub=(t)=>`<div class="bub"><img class="pf" src="${FACE}" alt="Engenheiro"><div>${t}</div></div>`;
+let lastSay='',sayLock=0;
+function say(html,force){if(html===lastSay&&!force)return;if(!force&&now()<sayLock)return;if(force)sayLock=now()+7000;lastSay=html;const el=$('sayt');clearInterval(typing);let i=0;
+ if(calm){el.innerHTML=html;return}
+ typing=setInterval(()=>{i+=2;const lt=html.lastIndexOf('<',i),gt=html.lastIndexOf('>',i);if(lt>gt)i=html.indexOf('>',i)+1;el.innerHTML=html.slice(0,i);talkT=6;if(i>=html.length){clearInterval(typing);typing=null}},22)}
+$('eng').onclick=()=>{if(typing){clearInterval(typing);typing=null;$('sayt').innerHTML=lastSay}};
+
+/* ================= CIDADE ISOMÉTRICA ================= */
+const cv=$('city'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+const W=480,H=300,N=13,OX=240,OY=66,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+const iso=(gx,gy)=>[OX+(gx-gy)*16,OY+(gx+gy)*8];
+const hash=(a,b,c)=>{let h=a*374761393+b*668265263+c*2147483647;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295};
+const isRoad=(gx,gy)=>gx%4===0||gy%4===0;
+function diamondTo(ctx,x,y,c){ctx.fillStyle=c;for(let r=0;r<16;r++){const hw=r<8?(r+1)*2:(16-r)*2;ctx.fillRect(x-hw,y+r,hw*2,1)}}
+// chão pré-desenhado
+const gc=document.createElement('canvas');gc.width=W;gc.height=H;const gg=gc.getContext('2d');
+(function ground(){const P=(x,y,w,h,c)=>{gg.fillStyle=c;gg.fillRect(x,y,w,h)};
+ const [lx,ly]=iso(0,N),[bx,by]=iso(N,N),[rx,ry]=iso(N,0);
+ for(let x=lx;x<bx;x++){const yt=Math.round(ly+(x-lx)/2);P(x,yt,1,12,'#8a5a3a');P(x,yt+12,1,1,'#5d3a2a');P(x,yt,1,2,'#257179')}
+ for(let x=bx;x<rx;x++){const yt=Math.round(by-(x-bx)/2);P(x,yt,1,12,'#5d3a2a');P(x,yt+12,1,1,'#3a2418');P(x,yt,1,2,'#1d5a5e')}
+ for(let gy=0;gy<N;gy++)for(let gx=0;gx<N;gx++){const [x,y]=iso(gx,gy);
+  if(isRoad(gx,gy)){diamondTo(gg,x,y,'#4a5670');
+   for(let t=0;t<16;t++){const ex=x-16+t,ey=y+8+Math.floor(t/2);P(ex,ey,1,1,'#94b0c2');P(x+t,y+16-Math.floor(t/2)-1,1,1,'#3a4458')}
+   const ax=gy%4===0&&gx%4!==0,ay=gx%4===0&&gy%4!==0;
+   if(ax)for(let t=0;t<16;t++)if(t%8<4)P(x-8+t,y+4+Math.floor(t/2),1,1,'#ffcd75');
+   if(ay)for(let t=0;t<16;t++)if(t%8<4)P(x+8-t,y+4+Math.floor(t/2),1,1,'#ffcd75');
+   if(!ax&&!ay){for(let t=2;t<14;t+=3){P(x-8+t,y+4+Math.floor(t/2),2,1,'#d0dce8')}}}
+  else{diamondTo(gg,x,y,'#38b764');for(let k=0;k<10;k++){const r=hash(gx,gy,k),r2=hash(gy,k,gx);const yy=Math.floor(r*14)+1,hw=yy<8?(yy+1)*2:(16-yy)*2;P(x-hw+Math.floor(r2*hw*2),y+yy,1,1,k%2?'#a7f070':'#2f9a55')}
+   for(let t=0;t<16;t++)P(x-16+t,y+8+Math.floor(t/2),1,1,'#2f9a55')}}})();
+
+/* caixa isométrica desenhada pixel a pixel */
+function box(x,y,inset,h,pal,o={}){const hw=16-inset*2,hh=8-inset,by=y+8-(o.lift||0);h=Math.max(0,Math.round(h));
+ for(let dx=0;dx<hw;dx++){const b=by+Math.floor(dx*hh/hw);px(x-hw+dx,b-h,1,h,pal[1]);if(o.cols&&dx%3===1)px(x-hw+dx,b-h+2,1,h-2,pal[2])}
+ for(let dx=0;dx<hw;dx++){const b=by+hh-Math.floor(dx*hh/hw);px(x+dx,b-h,1,h,pal[2]);if(o.cols&&dx%3===1)px(x+dx,b-h+2,1,h-2,'#566c86')}
+ for(let r=-hh;r<=hh;r++){const w=Math.round(hw*(1-Math.abs(r)/hh));if(w>0)px(x-w,by-h+r,w*2,1,o.top||pal[0])}
+ px(x,by+hh-h,1,h,'#1a1c2c55');
+ if(o.win&&h>5){const lit=S.inited;for(let dx=2;dx<hw-1;dx+=3){const bl=by+Math.floor(dx*hh/hw),br=by+hh-Math.floor((hw-1-dx)*hh/hw);
+   for(let k=4;k<h-2;k+=4){const L=lit&&hash(x+dx,k,y)>.4,R=lit&&hash(y+dx,k,x)>.5;
+    px(x-hw+dx,bl-k-1,1,2,L?'#ffcd75':(o.glass?'#29366f':'#3a4458'));px(x+hw-1-dx,br-k-1,1,2,R?'#ffcd75':(o.glass?'#1a2350':'#2a3040'))}}}
+ return by-h}
+function cyl(x,cy,rx,h,cols,top){const ry=rx/2;for(let dx=-rx;dx<=rx;dx++){const yb=cy+Math.round(ry*Math.sqrt(1-(dx/rx)**2));px(x+dx,yb-h,1,h,dx<-rx/3?cols[0]:dx>rx/3?cols[2]:cols[1])}
+ for(let dy=-Math.floor(ry);dy<=ry;dy++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(dy/ry)**2)));px(x-w,cy-h+dy,w*2+1,1,top)}}
+function tree(x,y){px(x,y-3,1,3,'#6b3e2e');px(x-2,y-8,5,5,'#257179');px(x-1,y-9,3,1,'#38b764');px(x-2,y-7,2,2,'#38b764');px(x-1,y-8,1,1,'#a7f070')}
+function dirt(x,y){for(let r=4;r<12;r++){const hw=r<8?(r-3)*2:(16-r-4)*2;if(hw>0)px(x-hw,y+r,hw*2,1,'#a8784a')}}
+
+// desenho de cada tipo de prédio (p = progresso da construção)
+const B={
+ house(x,y,pal,p){return box(x,y,4,10*p,[ '#b13e53',pal[1],pal[2]],{win:true})},
+ tower(x,y,pal,p){const h=10+30*p;const t=box(x,y,3,h,pal,{win:true});if(p>=1)box(x,y,6,3,['#94b0c2','#566c86','#333c57'],{lift:h});return t},
+ sky(x,y,pal,p){const h=72*p,t=box(x,y,2,h,pal,{win:true,glass:true});if(p>=1){box(x,y,5,6,pal,{lift:h});px(x,y+8-h-16,1,10,'#94b0c2');if((T/30|0)%2)px(x,y+8-h-17,1,1,'#b13e53')}return t},
+ silo(x,y,pal,p){const h=18*p;cyl(x,y+8,9,h,['#ffc0a0','#ef7d57','#b13e53'],'#ffcd75');if(p>=1){cyl(x,y+8-h,6,0,['#b13e53','#b13e53','#b13e53'],'#b13e53');for(let k=4;k<h;k+=6)for(let dx=-9;dx<=9;dx++)px(x+dx,y+8+Math.round(4.5*Math.sqrt(1-(dx/9)**2))-k,1,1,'#b13e53')}return y+8-h},
+ db(x,y,pal,p){const h=12*p,t=box(x,y,2,h,['#f4f4f4','#e0e8f0','#a8b8c8'],{cols:true});if(p>=1){for(let r=0;r<8;r++){const w=Math.round(8*Math.sqrt(1-(r/8)**2));px(x-w,t-r+1,w,1,r<4?'#ffcd75':'#ffe3a8');px(x,t-r+1,w,1,'#ef7d57')}px(x,t-11,1,4,'#94b0c2')}return t-8},
+ plaza(x,y,pal,p){if(p<1){dirt(x,y)}for(let r=2;r<14;r++){const hw=r<8?(r-1)*2:(16-r-1)*2;if(hw>0)px(x-hw,y+r,hw*2,1,(r%2)?'#d0dce8':'#c0ccd8')}
+  if(p>=1){cyl(x,y+9,6,2,['#94b0c2','#94b0c2','#566c86'],'#41a6f6');px(x,y+2-(T/6|0)%3,1,5,'#73eff7');[[ -10,8],[10,8],[0,3],[0,13]].forEach(([a,b])=>{px(x+a,y+b-7,1,7,'#333c57');px(x+a-1,y+b-8,3,1,S.inited?'#ffcd75':'#566c86')})}return y+2},
+ power(x,y,pal,p){const t=box(x,y,3,12*p,['#94b0c2','#566c86','#333c57']);if(p>=1){cyl(x+6,y+10,3,26,['#d0dce8','#94b0c2','#566c86'],'#333c57');px(x+3,y-12,7,1,'#b13e53');px(x+3,y-8,7,1,'#b13e53')}return t},
+ cart(x,y,pal,p){const t=box(x,y,2,14*p,['#f4f4f4','#e8e0d0','#b8b0a0'],{cols:true});if(p>=1){box(x,y,4,3,['#ffcd75','#e8b860','#a87838'],{lift:14*p});px(x,t-12,1,9,'#f4f4f4');px(x+1,t-12,5,3,'#5d275d')}return t},
+ hall(x,y,pal,p){const h=18*p,t=box(x,y,1,h,['#f4f4f4','#e8e8f0','#b8c4d0'],{cols:true});if(p>=1){for(let r=0;r<11;r++){const w=Math.round(10*Math.sqrt(1-(r/11)**2));px(x-w,t-r+2,w,1,'#ffe3a8');px(x,t-r+2,w,1,'#e8b860')}px(x,t-16,1,7,'#94b0c2');px(x+1,t-16,5,3,'#a7f070');px(x+1,t-15,5,1,'#ffcd75')}return t-10},
+ fence(x,y){dirt(x,y);for(let t=0;t<16;t+=2){px(x-12+t,y+6+t/2-6,1,5,t%4?'#ef7d57':'#f4f4f4');px(x+t-2,y+14-t/2-6,1,5,t%4?'#f4f4f4':'#ef7d57')}px(x-3,y-2,8,6,'#ffcd75');px(x-3,y-2,8,1,'#f4f4f4');px(x,y+4,1,4,'#566c86');px(x-1,y,6,1,'#1a1c2c')}};
+
+/* animações de obra */
+const shown=S.applied.slice(),anim={},bricks=[],sparks=[],smoke=[],fire=[];
+const core={power:S.inited,cart:total()>0,hall:functional()};
+let T=0,hover=-1,applyDone=null,cars=[],walker={gx:1.5,gy:4.5,dir:1};
+function cellsOf(i){const[bx,by]=BLOCK[i];return[bx*4+1,by*4+1]}
+function kindAt(i,c,lvl){if(c==='A')return lvl>=3?['tower',3]:lvl>=1?['house',1]:null;if(c==='B')return lvl>=2?['silo',2]:null;if(c==='C')return lvl>=4?['db',4]:null;if(c==='D')return lvl>=5?['plaza',5]:null;if(c==='E')return lvl>=6?['sky',6]:null}
+function startAnims(){for(let i=0;i<8;i++)if(!anim['d'+i]&&shown[i]<S.applied[i])anim['d'+i]={i,L:shown[i]+1,t:0,dur:calm?.01:1.1};
+ if(S.inited&&!core.power&&!anim.power)anim.power={t:0,dur:calm?.01:1.2};
+ if(total()>0&&!core.cart&&!anim.cart)anim.cart={t:0,dur:calm?.01:1.2};
+ if(functional()&&!core.hall&&!anim.hall&&!Object.keys(anim).some(k=>k[0]==='d'))anim.hall={t:0,dur:calm?.01:2}}
+function finishAnim(k){const a=anim[k];delete anim[k];blip(880,.06);
+ const tp=a.top;if(tp)for(let s=0;s<16;s++)sparks.push({x:tp[0]+Math.random()*20-10,y:tp[1],vx:Math.random()*60-30,vy:-Math.random()*60,l:.7});
+ if(k[0]==='d'){shown[a.i]=a.L}
+ if(k==='power'){core.power=true;say('⚡ Usina ligada! O <b>provider</b> é isso: o plugin que conecta a cidade à API da nuvem. Agora tem luz e trânsito.',true)}
+ if(k==='cart'){core.cart=true;say('📜 Nasceu o <b>Cartório do State</b>. Ele registra tudo que o Terraform gerencia. Rode <code>terraform state list</code> pra ver o registro.',true)}
+ if(k==='hall'){core.hall=true;celebrate()}
+ if(applyDone&&!Object.keys(anim).some(x=>x[0]==='d')){term(applyDone,'ok');applyDone=null;jingle(true);hud()}}
+function celebrate(){$('banner').style.display='block';$('banner').innerHTML='🏆 CIDADE FUNCIONAL! 🏆<br><small>Prefeitura inaugurada</small>';say('Inauguramos a <b>Prefeitura</b>! Cidade funcional: todos os domínios da prova construídos. Agora é manter as revisões em dia e detonar o simulado.',true);jingle(true);
+ for(let k=0;k<6;k++)setTimeout(()=>{const x=80+Math.random()*320,y=30+Math.random()*60;for(let s=0;s<30;s++){const a=Math.random()*6.28,v=20+Math.random()*40;fire.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:pickR(['#ffcd75','#ef7d57','#73eff7','#a7f070','#f4f4f4'])})}blip(300+k*80,.1)},k*350);setTimeout(()=>$('banner').style.display='none',7000)}
+function spawnCars(){const want=S.inited?Math.min(16,3+Math.floor(total()/3)):0;while(cars.length<want){const ax=Math.random()<.5;cars.push({ax,line:[0,4,8,12][Math.random()*4|0],pos:Math.random()*N,dir:Math.random()<.5?1:-1,v:.8+Math.random()*.9,c:pickR(['#b13e53','#f4f4f4','#41a6f6','#ffcd75','#38b764','#ef7d57'])})}cars.length=want}
+
+function step(dt){T++;startAnims();
+ for(const k in anim){const a=anim[k];a.t+=dt;a.p=Math.min(1,a.t/a.dur);a.p=1-Math.pow(1-a.p,2);
+  if(a.top&&a.p<1&&!calm&&Math.random()<.9){const[tx,ty]=a.top;const side=Math.random();bricks.push({fx:side<.33?-10:side<.66?W+10:tx+Math.random()*200-100,fy:side<.66?60+Math.random()*120:H+10,tx:tx+Math.random()*16-8,ty:ty+Math.random()*4,t:0,d:.32,arc:20+Math.random()*30,c:a.col||'#e8b860'})}
+  if(a.t>=a.dur)finishAnim(k)}
+ for(let k=bricks.length-1;k>=0;k--){const b=bricks[k];b.t+=dt;if(b.t>=b.d){if(now()-lastBlip>45){blip(500+Math.random()*300,.025);lastBlip=now()}sparks.push({x:b.tx,y:b.ty,vx:Math.random()*20-10,vy:-10,l:.25});bricks.splice(k,1)}}
+ [sparks,fire,smoke].forEach(arr=>{for(let k=arr.length-1;k>=0;k--){const s=arr[k];s.l-=dt*(arr===smoke?.5:1);s.x+=s.vx*dt;s.y+=s.vy*dt;if(arr!==smoke)s.vy+=60*dt;if(s.l<=0)arr.splice(k,1)}});
+ if(core.power&&T%14===0){const[x,y]=iso(5,5);smoke.push({x:x+6,y:y-18,vx:4+Math.random()*3,vy:-8,l:1})}
+ spawnCars();cars.forEach(c=>{c.pos+=c.dir*c.v*dt;if(c.pos>N)c.pos=0;if(c.pos<0)c.pos=N});
+ walker.gx+=walker.dir*.35*dt;if(walker.gx>11.5||walker.gx<1.5)walker.dir*=-1}
+
+function draw(){px(0,0,W,H,'#29366f');for(let k=0;k<60;k++){const x=(k*97+T*.15*(k%3+1))%W,y=(k*53)%H;px(x,y,3,1,'#3b5dc9')}
+ g.drawImage(gc,0,0);
+ const objs=[];
+ // distritos
+ for(let i=0;i<8;i++){const[gx0,gy0]=cellsOf(i),a=anim['d'+i],lvl=a?a.L:shown[i];
+  for(const c in SLOT){const[cx,cy]=SLOT[c],gx=gx0+cx,gy=gy0+cy,kd=kindAt(i,c,lvl);
+   objs.push({d:gx+gy,f:()=>{const[x,y]=iso(gx,gy);if(!kd){if(c==='A'&&lvl===0)B.fence(x,y);else dirt(x,y);return}
+    let p=a&&a.L===kd[1]?a.p:1;if(kd[0]==='tower'&&a&&a.L===3)p=a.p; const top=B[kd[0]](x,y,DOMS[i].pal,p);
+    if(a&&a.L===kd[1]){a.top=[x,top];a.col=DOMS[i].pal[1]}
+    if(kd[0]==='tower'&&!(a&&a.L===3)&&false)0}})}
+  DECOR.forEach(([cx,cy])=>{const gx=gx0+cx,gy=gy0+cy;objs.push({d:gx+gy-.1,f:()=>{const[x,y]=iso(gx,gy);tree(x-5+Math.round(hash(gx,gy,1)*4),y+9);tree(x+5,y+6+Math.round(hash(gy,gx,2)*4))}})})}
+ // núcleo: usina, cartório, prefeitura
+ const coreObj=(gx,gy,k,kind)=>objs.push({d:gx+gy,f:()=>{const[x,y]=iso(gx,gy),a=anim[k];if(!core[k]&&!a){kind==='hall'?B.fence(x,y):dirt(x,y);return}const t=B[kind](x,y,null,a?a.p:1);if(a){a.top=[x,t];a.col='#94b0c2'}}});
+ coreObj(5,5,'power','power');coreObj(7,5,'cart','cart');coreObj(6,6,'hall','hall');
+ [[5,7],[7,7],[6,5],[5,6],[7,6],[6,7]].forEach(([gx,gy])=>objs.push({d:gx+gy-.1,f:()=>{const[x,y]=iso(gx,gy);tree(x-4,y+10);tree(x+6,y+7)}}));
+ // carros e engenheiro
+ cars.forEach(c=>{const gx=c.ax?c.pos:c.line+.5+(c.dir>0?.2:-.2),gy=c.ax?c.line+.5+(c.dir>0?-.2:.2):c.pos;objs.push({d:gx+gy-.5,f:()=>{const x=OX+(gx-gy)*16,y=OY+(gx+gy)*8;px(x-2,y-2,5,3,c.c);px(x-1,y-3,3,1,'#73eff7');px(x-2,y+1,5,1,'#1a1c2c')}})});
+ {const gx=walker.gx,gy=walker.gy;objs.push({d:gx+gy-.4,f:()=>{const x=Math.round(OX+(gx-gy)*16),y=Math.round(OY+(gx+gy)*8),s=(T/8|0)%2;
+  px(x-2,y-12,5,2,'#ffcd75');px(x-3,y-10,7,1,'#ffcd75');px(x-2,y-9,4,3,'#f4b48a');px(x-1,y-7,3,1,'#6b3e2e');px(x-2,y-6,5,4,'#ef7d57');px(x-2,y-4,5,1,'#f4f4f4');px(x-2,y-2,1,2,s?'#29366f':'#1a1c2c');px(x+2,y-2,1,2,s?'#1a1c2c':'#29366f')}})}
+ objs.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
+ smoke.forEach(s=>px(s.x,s.y,2+Math.floor((1-s.l)*3),2,s.l>.5?'#d0dce8':'#94b0c2'));
+ bricks.forEach(b=>{const t=Math.min(b.t/b.d,1),e=1-Math.pow(1-t,3),x=b.fx+(b.tx-b.fx)*e,y=b.fy+(b.ty-b.fy)*e-Math.sin(t*Math.PI)*b.arc;px(x+1,y+3,1,1,'#ffcd75');px(x,y,3,2,b.c);px(x,y,3,1,'#f4f4f4')});
+ sparks.forEach(s=>px(s.x,s.y,1,1,s.l>.2?'#f4f4f4':'#ffcd75'));fire.forEach(s=>px(s.x,s.y,1,1,s.c));
+ if(hover>=0)outline(hover);
+ if(!S.inited){g.fillStyle='rgba(10,12,30,.55)';g.fillRect(0,0,W,H)}}
+function outline(b){const[bx,by]=b<8?BLOCK[b]:[1,1],gx=bx*4+1,gy=by*4+1;const[tx,ty]=iso(gx,gy);g.fillStyle='#ffcd75';
+ for(let t=0;t<48;t++){const h=Math.floor(t/2);px(tx+t,ty+h,1,1,'#ffcd75');px(tx-t,ty+h,1,1,'#ffcd75');px(tx+48-t,ty+24+h,1,1,'#ffcd75');px(tx-48+t,ty+24+h,1,1,'#ffcd75')}}
+let last=0;function loop(ms){const dt=Math.min((ms-last)/1000,.05);last=ms;step(dt);draw();if(talkT>0)talkT--;if(T%4===0)drawFace(face,typing&&(T/4|0)%2===0,T%180<6);requestAnimationFrame(loop)}
+function blockAt(e){const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*W,my=(e.clientY-r.top)/r.height*H;
+ const a=(mx-OX)/16,b=(my-OY)/8,gx=Math.floor((a+b)/2),gy=Math.floor((b-a)/2);if(gx<0||gy<0||gx>=N||gy>=N)return -1;
+ const bx=Math.min(2,Math.floor(gx/4)),by=Math.min(2,Math.floor(gy/4));if(bx===1&&by===1)return 8;return BLOCK.findIndex(([x,y])=>x===bx&&y===by)}
+cv.addEventListener('mousemove',e=>{hover=blockAt(e);const tip=$('tip');if(hover<0){tip.style.display='none';return}const r=cv.getBoundingClientRect();tip.style.display='block';
+ tip.innerHTML=hover===8?'<b>Centro</b> · usina (provider), cartório (state) e prefeitura':`<b>${esc(DOMS[hover].full)}</b><br>nível ${S.applied[hover]}/6 · domínio ${Math.round(mastery(hover)*100)}% · obras ${labsDone(hover)}/${labsOf(hover).length}`;
+ tip.style.left=Math.min(e.clientX-r.left+14,r.width-290)+'px';tip.style.top=(e.clientY-r.top+14)+'px'});
+cv.addEventListener('mouseleave',()=>{hover=-1;$('tip').style.display='none'});
+cv.addEventListener('click',e=>{const b=blockAt(e);if(b===8)cityStatus();else if(b>=0)openDistrict(b)});
+
+/* ================= HUD + fala do engenheiro ================= */
+function hud(){$('hxp').textContent='⭐ XP '+S.xp;$('hst').textContent='🔥 '+S.streak.n+(S.streak.n===1?' dia':' dias');const d=dueReviews().length;$('hdue').textContent='🔁 '+d+(d===1?' revisão':' revisões');
+ $('hcity').textContent='🏙️ '+total()+'/48';$('bRev').textContent='🔁 Revisão do dia ('+d+')';$('snd').textContent=S.sound?'🔊':'🔇';
+ $('lots').innerHTML=DOMS.map((x,i)=>`<button class="btn d" data-i="${i}"><b>${i+1}</b> ${esc(x.n)}<div class="bar"><i style="width:${Math.round(progress(i)*100)}%"></i></div></button>`).join('')+`<button class="btn p" data-i="8">🏛️ Centro<div class="bar"><i style="width:${Math.round(total()/48*100)}%"></i></div></button>`;
+ const p=pending(),seen=Object.keys(S.cards).length+Object.keys(S.labs).length;
+ if(!S.inited&&!seen)say('Opa! Eu sou o Engenheiro. A cidade está <b>sem energia</b>: falta a usina (o provider). Digite <code>terraform init</code> no terminal aí embaixo.');
+ else if(!seen)say('Luz na cidade! Agora clique num distrito (1 a 8). Cada um é um domínio da prova: tem lição, obras práticas e questões.');
+ else if(p.length&&!S.inited)say('Tem obra aprovada, mas o diretório não foi inicializado. <code>terraform init</code> primeiro!');
+ else if(p.length)say(`Tem <b>${p.reduce((s,x)=>s+x.to-x.from,0)} mudança(s)</b> aprovadas na prancheta. Rode <code>terraform plan</code> pra ver a maquete e <code>terraform apply</code> pra construir.`);
+ else if(functional())say('Cidade funcional! 🏆 Mantenha as revisões em dia e faça simulados até passar de 70% com folga.');
+ else if(dueReviews().length)say(`Tem <b>${dueReviews().length} revisões</b> vencidas. Revisar em dias diferentes é o que ergue os prédios altos.`);
+ else{const w=DOMS.map((x,i)=>[progress(i),i]).sort((a,b)=>a[0]-b[0])[0][1];say(`Próxima obra: o distrito mais atrasado é o <b>${esc(DOMS[w].full)}</b>. Bora lá?`)}}
+$('lots').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;+b.dataset.i===8?cityStatus():openDistrict(+b.dataset.i)});
+$('snd').onclick=()=>{S.sound=!S.sound;save();hud();blip(660)};
+
+/* ================= TERMINAL ================= */
+let awaitingYes=null;const hist=[];let hp=0;
+function term(t,c){const s=document.createElement('span');if(c)s.className=c;s.textContent=t+'\n';$('tlog').append(s);$('tlog').scrollTop=1e9}
+function planText(){const p=pending();if(!p.length){term('No changes. Your infrastructure matches the configuration.','ok');term('(Treine, revise ou faça obras práticas para aprovar novas construções.)','mu');return null}
+ term('Terraform will perform the following actions:\n');let add=0,ch=0;
+ p.forEach(x=>{const A=resAt(x.i,x.from),Bn=resAt(x.i,x.to);for(const k in Bn){const[t,n]=k.split('.');
+  if(!A[k]){add++;term(`  # ${k} will be created`);term(`  + resource "${t}" "${n}" {\n${Object.entries(Bn[k]).map(([a,v])=>`      + ${a.padEnd(18)} = "${v}"`).join('\n')}\n    }`,'ok')}
+  else{const diff=Object.keys(Bn[k]).filter(a=>A[k][a]!==Bn[k][a]);if(diff.length){ch++;term(`  # ${k} will be updated in-place`,'ye');diff.forEach(a=>term(`  ~ ${a} = "${A[k][a]}" -> "${Bn[k][a]}"`,'ye'))}}}});
+ term(`\nPlan: ${add} to add, ${ch} to change, 0 to destroy.`,'cy');return p}
+const needInit=()=>{if(S.inited)return false;term('╷\n│ Error: Required plugins are not installed\n│\n│ Please run "terraform init".\n╵','er');jingle(false);say('Sem usina não tem obra! O <b>plan</b> precisa dos providers instalados. Rode <code>terraform init</code>.',true);return true};
+function doApply(p){let add=0,ch=0;p.forEach(x=>{const A=resAt(x.i,x.from),Bn=resAt(x.i,x.to);for(const k in Bn){if(!A[k]){add++;term(`${k}: Creating...`)}else if(Object.keys(Bn[k]).some(a=>A[k][a]!==Bn[k][a])){ch++;term(`${k}: Modifying...`,'ye')}}S.applied[x.i]=x.to});
+ const gained=p.reduce((s,x)=>s+x.to-x.from,0);S.xp+=gained*20;save();track('apply',{levels:gained,city:total()});
+ applyDone=`Apply complete! Resources: ${add} added, ${ch} changed, 0 destroyed.  (+${gained*20} XP)`;say('Betoneira ligada! 🧱 Olha os tijolos voando. Reforma de instance_type é <b>in-place (~)</b>; prédio novo é <b>create (+)</b>.',true);hud();
+ cv.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})}
+function run(l){run0(l);save();checkAch()}
+function run0(raw){const line=raw.trim();term('$ '+line,'mu');if(!line)return;hist.push(line);hp=hist.length;
+ if(awaitingYes){const p=awaitingYes;awaitingYes=null;if(line==='yes')doApply(p);else{term('Apply cancelled.','er');say('Cancelado. Só <code>yes</code> (exatamente assim) aprova o apply.',true)}return}
+ if(line==='clear'){$('tlog').textContent='';return}
+ if(line==='help'){term('Comandos: terraform init | validate | fmt | plan [-destroy] | apply [-auto-approve] | destroy\n          state list | state show <addr> | show | output | version | clear','cy');return}
+ if(/^(export\s+)?TF_LOG/.test(line)){term('(log ligado neste terminal simulado)','mu');say('Isso! <code>TF_LOG</code> liga o log e <code>TF_LOG_PATH</code> grava em arquivo. TRACE é o nível mais detalhado.',true);return}
+ const m=line.match(/^terraform(?:\s+(.*))?$/);if(!m){term(`bash: ${line.split(' ')[0]}: command not found  (dica: comece com "terraform")`,'er');return}
+ const a=(m[1]||'').trim(),cm=S.stats.cmds;if(a==='validate')cm.validate=true;if(a==='state list')cm.state_list=true;if(a.startsWith('destroy'))cm.destroy=true;if(a.includes('-auto-approve'))cm.auto=true;
+ if(!a){term('Usage: terraform [global options] <subcommand> [args]\nMain commands: init, validate, plan, apply, destroy','cy');return}
+ if(/^init/.test(a)){term('Initializing the backend...\nInitializing provider plugins...\n- Finding hashicorp/aws versions matching "~> 5.0"...\n- Installing hashicorp/aws v5.82.0...\n- Installed hashicorp/aws v5.82.0 (signed by HashiCorp)');
+  if(!S.inited)term('\nTerraform has created a lock file .terraform.lock.hcl to record the provider\nselections it made above. Include this file in your version control repository.');
+  term('\nTerraform has been successfully initialized!','ok');if(!S.inited){S.inited=true;S.xp+=10;save();say('Descarregando o caminhão... providers instalados e <b>lock file</b> criado. Olha a usina subindo!',true)}hud();return}
+ if(a==='validate'){if(needInit())return;term('Success! The configuration is valid.','ok');say('A planta está válida. Lembre: o <b>validate</b> não fala com a nuvem, só revisa o desenho.',true);return}
+ if(a.startsWith('fmt')){term(a.includes('-check')?'(exit code 0: tudo no formato canônico)':'(nenhum arquivo precisou de formatação)','mu');return}
+ if(/^(version|-version|-v)$/.test(a)){term('Terraform v1.12.2 (simulado)\non windows_amd64\n+ provider registry.terraform.io/hashicorp/aws v5.82.0');return}
+ if(a.startsWith('plan')){if(needInit())return;if(a.includes('-destroy')){destroyPlan();return}if(planText())say('Essa é a maquete: <b>+</b> cria, <b>~</b> reforma. Nada foi construído ainda. Agora <code>terraform apply</code>.',true);return}
+ if(a.startsWith('apply')){if(needInit())return;if(a.includes('-refresh-only')){term('No changes. Your infrastructure still matches the configuration.\n(refresh-only: atualiza só o state, sem mexer na infra)','ok');return}
+  const p=planText();if(!p)return;if(a.includes('-auto-approve')){doApply(p);return}
+  term('\nDo you want to perform these actions?\n  Terraform will perform the actions described above.\n  Only \'yes\' will be accepted to approve.\n\n  Enter a value:','ye');awaitingYes=p;setQuick(['yes','no']);say('Confere a maquete e digite <code>yes</code> pra aprovar.',true);return}
+ if(a.startsWith('destroy')){if(needInit())return;destroyPlan(true);return}
+ const list=()=>{const l=[];DOMS.forEach((d,i)=>Object.keys(resAt(i,S.applied[i])).forEach(k=>l.push(k)));return l};
+ if(a==='state list'){if(needInit())return;const l=list();term(l.length?l.join('\n'):'(state vazio: nada construído ainda)');return}
+ if(a.startsWith('state show')){const t=a.split(/\s+/)[2];let f=null;DOMS.forEach((d,i)=>{const r=resAt(i,S.applied[i]);if(r[t])f=r[t]});if(!f){term(`Error: No instance found for the given address "${t||''}"`,'er');return}
+  const[ty,n]=t.split('.');term(`# ${t}:\nresource "${ty}" "${n}" {\n${Object.entries(f).map(([k,v])=>`    ${k.padEnd(18)} = "${v}"`).join('\n')}\n    id                 = "${ty.split('_')[1]}-${(hash(t.length,n.length,3)*1e8|0).toString(16)}"\n}`);return}
+ if(a==='show'){if(!total()){term('The state file is empty. No resources are represented.');return}term(list().map(x=>'# '+x).join('\n'));return}
+ if(a==='output'){term(`city_level   = "${total()}/48"\nstreak_days  = ${S.streak.n}\nxp           = ${S.xp}\nreviews_due  = ${dueReviews().length}`);return}
+ if(a.startsWith('import')){term('Dica de prova: o comando import só traz para o state e não escreve o .tf.\nCom bloco import + plan -generate-config-out, o Terraform gera o código.','cy');return}
+ if(a.startsWith('taint')){term('Warning: terraform taint is deprecated. Use terraform apply -replace="ADDRESS".','ye');return}
+ term(`Terraform has no command named "${a.split(' ')[0]}". Digite help.`,'er')}
+function destroyPlan(real){const l=[];DOMS.forEach((d,i)=>Object.keys(resAt(i,S.applied[i])).forEach(k=>l.push(k)));if(!l.length){term('No changes. No objects need to be destroyed.','ok');return}
+ l.forEach(k=>term(`  # ${k} will be destroyed`,'er'));term(`\nPlan: 0 to add, 0 to change, ${l.length} to destroy.`,'cy');
+ if(real){term(`╷\n│ Error: Instance cannot be destroyed\n│\n│ Resource ${l[0]} has lifecycle.prevent_destroy set, but the plan\n│ calls for this resource to be destroyed.\n╵`,'er');say('Ha! Coloquei <b>prevent_destroy</b> na cidade toda. É assim que se protege recurso crítico de demolição acidental.',true)}}
+function setQuick(list){$('quick').innerHTML=list.map(c=>`<button class="btn d" data-c="${esc(c)}">${esc(c)}</button>`).join('')}
+const QUICK=['terraform init','terraform validate','terraform plan','terraform apply','terraform state list','help'];
+$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;run(b.dataset.c);if(!awaitingYes)setQuick(QUICK)});
+$('cmd').addEventListener('keydown',e=>{if(e.key==='Enter'){run(e.target.value);e.target.value='';if(!awaitingYes)setQuick(QUICK)}
+ if(e.key==='ArrowUp'&&hp>0){e.target.value=hist[--hp];e.preventDefault()}if(e.key==='ArrowDown'){hp=Math.min(hp+1,hist.length);e.target.value=hist[hp]||''}});
+
+/* ================= MODAIS ================= */
+let onClose=null;
+function modal(title,html){$('mt').textContent=title;$('mb').innerHTML=html;$('modal').hidden=false;$('modal').scrollTop=0}
+function closeModal(){if(onClose){const r=onClose();if(r===false)return;onClose=null}document.onkeydown=null;$('modal').hidden=true;hud()}
+$('mx').onclick=closeModal;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
+const docA=p=>`<a href="${DOC+p}" target="_blank" rel="noopener">📖 Doc oficial ↗</a>`;
+const lessonOf=o=>L.find(l=>l[0]===o);
+
+function openDistrict(i){const d=DOMS[i],ls=L.filter(l=>+l[0][0]===i+1),labs=labsOf(i);
+ modal(d.full,`${bub(esc(HI[i])+` Seu distrito está no <b>nível ${S.applied[i]}/6</b>.`)}
+ <div class="meter"><i style="width:${Math.round(progress(i)*100)}%"></i></div>
+ <p class="mu">Níveis vêm de duas fontes: <b>obras práticas</b> (+1 cada) e <b>domínio das questões</b> (até +4, sobe com revisões espaçadas).</p>
+ <div class="card"><h3>🛠️ Obras práticas</h3><div class="labs">${labs.map(l=>`<button class="btn ${S.labs[l.id]?'g':'o'}" data-lab="${l.id}">${S.labs[l.id]?'✔':'🧱'} ${esc(l.title)}<br><small>${{fill:'Completar HCL',order:'Ordenar comandos',pick:'Cenário real'}[l.type]} · ${l.o}</small></button>`).join('')}</div></div>
+ <div class="row"><button class="btn g" id="go">🎯 Treinar questões (8)</button><span class="mu">Domínio das questões: ${Math.round(mastery(i)*100)}%</span></div>
+ ${ls.map(l=>{const st=objStats(l[0]);return`<div class="card"><h3><span class="tag">${l[0]}</span>${l[1]}</h3>${bub(esc(ENG[l[0]]))}<p>${l[2]}</p>${l[3]?`<pre class="code">${esc(l[3])}</pre>`:''}<p class="mu">${docA(l[4])}${st.acc!==null?` · acerto ${Math.round(st.acc*100)}%`:''}</p></div>`}).join('')}
+ <div class="row"><button class="btn g" id="go2">🎯 Treinar questões</button></div>`);
+ const go=()=>{const qs=qOf(i),due=shuffle(qs.filter(x=>isDue(x.id))).sort((a,b)=>card(a.id).b-card(b.id).b),rest=shuffle(qs.filter(x=>!isDue(x.id)));quiz([...due,...rest].slice(0,8),'Treino · '+d.n)};
+ $('go').onclick=go;$('go2').onclick=go;document.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>lab(LABS.find(l=>l.id===b.dataset.lab),i))}
+
+/* ---------- obra prática ---------- */
+function lab(l,di){let tries=0;const done=!!S.labs[l.id];let order=[],pool=l.type==='order'?shuffle([...l.seq,...(l.extra||[])]):[],sel=null,opts=l.type==='pick'?shuffle(l.a.map((_,k)=>k)):[];
+ function body(){if(l.type==='fill'){let k=0;const html=esc(l.code).replace(/\{\{(\d)\}\}/g,(_,n)=>{const bl=l.b[n];return`<select data-b="${n}" aria-label="Lacuna ${+n+1}"><option value="">▾ escolha</option>${shuffle(bl.map((_,j)=>j)).map(j=>`<option value="${j}">${esc(bl[j])}</option>`).join('')}</select>`});return`<p>Escolha a peça certa em cada lacuna:</p><pre class="code">${html}</pre>`}
+  if(l.type==='order')return`<p>Clique nos comandos na ordem certa (clique de novo para tirar). Há comandos que não fazem parte.</p><div class="seq" id="seq"></div><p class="mu">Disponíveis:</p><div class="pool" id="pool"></div>`;
+  return`<pre class="code">${esc(l.scn)}</pre><p class="q">${esc(l.q)}</p><div id="opts">${opts.map((k,j)=>`<button class="btn opt" data-k="${k}"><span class="mk">○</span><span>${j+1}. ${esc(l.a[k])}</span></button>`).join('')}</div>`}
+ modal('Obra prática · '+l.title,`${bub(esc(l.eng))}<p><span class="tag">${l.o}</span>${esc(lessonOf(l.o)[1])} ${done?'<span class="ok">· ✔ concluída</span>':''}</p>${body()}
+  <div class="row"><button class="btn g" id="chk">✔ Verificar</button><button class="btn d" id="back">◀ Distrito</button></div><div id="fb"></div>`);
+ const renderOrder=()=>{$('seq').innerHTML=order.length?order.map((c,j)=>`<button class="btn" data-o="${j}">${j+1}. $ ${esc(c)}</button>`).join(''):'<span class="mu">(vazio)</span>';
+  $('pool').innerHTML=pool.filter(c=>!order.includes(c)).map(c=>`<button class="btn d" data-p="${esc(c)}">$ ${esc(c)}</button>`).join('');
+  $('seq').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{order.splice(+b.dataset.o,1);renderOrder()});$('pool').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{order.push(b.dataset.p);blip(500,.03);renderOrder()})};
+ if(l.type==='order')renderOrder();
+ if(l.type==='pick')document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(o=>{const on=+o.dataset.k===sel;o.classList.toggle('sel',on);o.querySelector('.mk').textContent=on?'●':'○'});blip(500,.03)});
+ $('back').onclick=()=>openDistrict(di);
+ $('chk').onclick=()=>{let ok;
+  if(l.type==='fill'){const ss=[...document.querySelectorAll('select[data-b]')];ok=true;ss.forEach(s=>{const r=s.value!==''&&+s.value===l.k[+s.dataset.b];s.classList.toggle('right',r);s.classList.toggle('wrong',!r);if(!r)ok=false})}
+  else if(l.type==='order')ok=order.length===l.seq.length&&order.every((c,j)=>c===l.seq[j]);
+  else{if(sel===null)return;ok=sel===l.k;document.querySelectorAll('.opt').forEach(o=>{const k=+o.dataset.k;o.classList.remove('sel');if(k===l.k&&ok)o.classList.add('right');else if(k===sel&&!ok)o.classList.add('wrong')})}
+  tries++;jingle(ok);
+  if(ok){const first=!S.labs[l.id];if(first){S.labs[l.id]=true;S.xp+=30;tick();save();track('lab',{id:l.id,o:l.o,tries})}
+   $('fb').innerHTML=`<div class="fb ok">${bub(`<b>${pickR(OK_Q)}</b> ${esc(l.exp)}`)}<p>${first?'+30 XP · <b>+1 nível aprovado</b> no distrito. Volte à cidade e rode <code>terraform plan</code> / <code>apply</code>.':'Obra já estava concluída: boa revisão!'} ${docA(lessonOf(l.o)[4])}</p></div>`;hud()}
+  else $('fb').innerHTML=`<div class="fb no">${bub(`<b>${pickR(KO_Q)}</b> ${tries>=2?esc(l.exp):'Algo não bate. Releia com calma e tente de novo.'}`)}${tries>=2&&l.type!=='pick'?`<p class="mu">Resposta: ${l.type==='order'?l.seq.map(esc).join(' → '):l.b.map((b,j)=>esc(b[l.k[j]])).join(' · ')}</p>`:''}${tries>=2&&l.type==='pick'?`<p class="mu">Resposta: ${esc(l.a[l.k])}</p>`:''}</div>`}}
+
+/* ---------- questões ---------- */
+const prepOpts=x=>x.t==='tf'?[0,1]:shuffle(x.a.map((_,k)=>k));
+function quiz(list,label){let n=0,right=0;const missed=[],queue=list.slice(),retried=new Set(),totalQ=list.length;
+ function show(){if(!queue.length){done();return}const x=queue[0],order=prepOpts(x),multi=x.t==='ma';let sel=new Set(),answered=false;
+  const hint=x.t==='tf'?'True / False':multi?`Choose ${x.k.length}.`:'Choose 1.';
+  modal(label,`<p class="mu">Questão ${Math.min(n+1,totalQ)}${retried.has(x.id)?' (nova tentativa)':''} de ${totalQ} · ${hint}</p>
+   <p class="q"><span class="tag">${x.o}</span>${esc(x.txt)}</p>${x.c?`<pre class="code">${esc(x.c)}</pre>`:''}
+   <div>${order.map((k,j)=>`<button class="btn opt" data-k="${k}"><span class="mk">${multi?'▢':'○'}</span><span>${j+1}. ${esc(x.a[k])}</span></button>`).join('')}</div>
+   <div class="row"><button class="btn g" id="ok" disabled>Confirmar ⏎</button><span class="mu">Teclas 1–5 escolhem, Enter confirma</span></div><div id="fb"></div>`);
+  const opts=[...document.querySelectorAll('.opt')];
+  const pick=b=>{if(answered)return;const k=+b.dataset.k;if(multi){sel.has(k)?sel.delete(k):sel.add(k)}else sel=new Set([k]);
+   opts.forEach(o=>{const on=sel.has(+o.dataset.k);o.classList.toggle('sel',on);o.querySelector('.mk').textContent=multi?(on?'▣':'▢'):(on?'●':'○')});$('ok').disabled=multi?sel.size!==x.k.length:!sel.size;blip(500,.03)};
+  opts.forEach(b=>b.onclick=()=>pick(b));
+  const confirm=()=>{if(answered){queue.shift();n++;show();return}if($('ok').disabled)return;answered=true;
+   const ok=x.k.length===sel.size&&x.k.every(k=>sel.has(k)),first=!retried.has(x.id);grade(x.id,ok);
+   if(ok){S.xp+=first?10:5;if(first)right++}else{missed.push(x);if(first){retried.add(x.id);queue.push(x)}}save();
+   opts.forEach(o=>{const k=+o.dataset.k;if(x.k.includes(k))o.classList.add('right');else if(sel.has(k))o.classList.add('wrong')});
+   const l=lessonOf(x.o);jingle(ok);
+   $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${bub(`<b>${ok?pickR(OK_Q)+' +'+(first?10:5)+' XP':pickR(KO_Q)}</b> ${esc(x.e)}${!ok&&first?' <i>(Ela volta no fim da rodada.)</i>':''}`)}<p class="mu">💡 ${esc(ENG[x.o])}</p><p>${docA(l[4])} · ${esc(l[1])}</p></div>`;
+   $('ok').disabled=false;$('ok').textContent='Próxima ▶';hud()};
+  $('ok').onclick=confirm;document.onkeydown=e=>{if($('modal').hidden)return;if(/^[1-5]$/.test(e.key)&&opts[e.key-1])pick(opts[e.key-1]);if(e.key==='Enter'){e.preventDefault();confirm()}}}
+ function done(){document.onkeydown=null;if(right===totalQ&&totalQ>=8)S.stats.perfect++;track('round',{right,total:totalQ});save();const p=pending(),lv=p.reduce((s,x)=>s+x.to-x.from,0),objs=[...new Set(missed.map(x=>x.o))];
+  modal(label+' · fim',`${bub(`Acertos de primeira: <b>${right}/${totalQ}</b>. ${lv?`Aprovei <b>+${lv} nível(is)</b> de obra! Volte e rode <code>terraform plan</code> e <code>terraform apply</code>.`:'Os prédios altos sobem quando você acerta de novo em outro dia. Volte amanhã pra revisar!'}`)}
+   ${objs.length?`<div class="card"><h3>Reveja</h3>${objs.map(o=>`<p><span class="tag">${o}</span>${esc(lessonOf(o)[1])} · ${docA(lessonOf(o)[4])}</p>`).join('')}</div>`:''}
+   <div class="row"><button class="btn g" id="back">🏙️ Voltar à cidade</button></div>`);$('back').onclick=closeModal}
+ show()}
+$('bRev').onclick=()=>{const d=shuffle(dueReviews()).slice(0,15);if(!d.length){modal('Revisão do dia',bub('Nada vencido agora! 🎉 Treine um distrito novo ou faça uma obra prática. As questões voltam em 1, 3, 7, 16 e 35 dias.'));return}quiz(d,'Revisão do dia (domínios misturados)')};
+
+/* ---------- simulado ---------- */
+$('bSim').onclick=()=>{modal('Simulado: o chefão',`${bub('Hora do chefão! Igual à prova: questões em inglês, sem feedback até o fim, cronômetro e marcação para revisar.')}
+ <p class="mu">A prova real dura 60 minutos e tem múltipla escolha, múltipla resposta e verdadeiro/falso. A HashiCorp não publica a nota de corte; aqui a meta é 70%.</p>
+ <div class="row"><button class="btn o" data-s="20">⚡ Rápido: 20 questões / 20 min</button><button class="btn r" data-s="57">👾 Completo: 57 questões / 60 min</button></div>
+ ${S.sims.length?`<div class="card"><h3>Histórico</h3>${S.sims.slice(-6).reverse().map(s=>`<p>${s.date} · ${s.n} questões · <b class="${s.pct>=70?'ok':'no'}">${s.pct}%</b></p>`).join('')}</div>`:''}`);
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>sim(+b.dataset.s))};
+function sim(n){const by=DOMS.map((d,i)=>shuffle(qOf(i))),list=[];let k=0;while(list.length<Math.min(n,Q.length)){const b=by[k%8];if(b.length)list.push(b.shift());k++}
+ const items=shuffle(list).map(x=>({x,order:prepOpts(x),sel:new Set(),flag:false}));let cur=0,ended=false;const end=now()+(n>=57?60:20)*60e3;
+ const fmt=()=>{const left=Math.max(0,end-now());return`⏱ ${Math.floor(left/60e3)}:${String(Math.floor(left/1e3)%60).padStart(2,'0')}`};
+ const timer=setInterval(()=>{if(end-now()<=0){finish();return}const el=$('clock');if(el)el.textContent=fmt()},500);
+ function confirmBox(msg,yes){$('cf').innerHTML=`<div class="card"><p>${msg}</p><div class="row"><button class="btn r" id="yes">${yes}</button><button class="btn d" id="no">Continuar</button></div></div>`;$('yes').onclick=finish;$('no').onclick=()=>{$('cf').innerHTML=''}}
+ function render(){const it=items[cur],x=it.x,multi=x.t==='ma';
+  modal(`Simulado · ${cur+1}/${items.length}`,`<div class="row" style="margin-top:0"><b id="clock" class="ye">${fmt()}</b><span class="mu">${x.t==='tf'?'True / False':multi?`Choose ${x.k.length}.`:'Choose 1.'}</span></div>
+   <p class="q">${esc(x.txt)}</p>${x.c?`<pre class="code">${esc(x.c)}</pre>`:''}
+   ${it.order.map((k,j)=>`<button class="btn opt${it.sel.has(k)?' sel':''}" data-k="${k}"><span class="mk">${multi?(it.sel.has(k)?'▣':'▢'):(it.sel.has(k)?'●':'○')}</span><span>${j+1}. ${esc(x.a[k])}</span></button>`).join('')}
+   <div class="row"><button class="btn d" id="pv">◀ Anterior</button><button class="btn ${it.flag?'o':'d'}" id="fl">🚩 ${it.flag?'Marcada':'Marcar p/ revisar'}</button><button class="btn" id="nx">Próxima ▶</button><button class="btn r" id="fin">Finalizar</button></div>
+   <div class="grid">${items.map((t,j)=>`<button class="btn d${t.sel.size?' ans':''}${t.flag?' flag':''}${j===cur?' cur':''}" data-j="${j}">${j+1}</button>`).join('')}</div><div id="cf"></div>`);
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(multi){it.sel.has(k)?it.sel.delete(k):it.sel.add(k)}else it.sel=new Set([k]);render()});
+  document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{cur=+b.dataset.j;render()});
+  $('pv').onclick=()=>{cur=Math.max(0,cur-1);render()};$('nx').onclick=()=>{cur=Math.min(items.length-1,cur+1);render()};$('fl').onclick=()=>{it.flag=!it.flag;render()};
+  $('fin').onclick=()=>confirmBox(`${items.filter(t=>!t.sel.size).length} sem resposta · ${items.filter(t=>t.flag).length} marcada(s). Finalizar mesmo?`,'Sim, finalizar')}
+ function finish(){if(ended)return;ended=true;clearInterval(timer);onClose=null;let ok=0;const byD=DOMS.map(()=>[0,0]),wrong=[];
+  items.forEach(t=>{const x=t.x,r=x.k.length===t.sel.size&&x.k.every(k=>t.sel.has(k)),d=+x.o[0]-1;byD[d][1]++;if(r){ok++;byD[d][0]++}else wrong.push(t);grade(x.id,r)});
+  const pct=Math.round(ok/items.length*100);S.xp+=ok*5;S.sims.push({date:new Date().toLocaleDateString('pt-BR'),n:items.length,pct});save();track('sim',{n:items.length,pct});jingle(pct>=70);
+  modal('Simulado · resultado',`${bub(pct>=70?`🏆 Chefão derrotado com <b>${pct}%</b>! Agora repita até passar com folga.`:`💀 O chefão venceu: <b>${pct}%</b>. Sem drama: os erros já foram pra sua Revisão do dia.`)}
+   <p>${ok}/${items.length} · meta 70% · +${ok*5} XP</p>
+   <table><tr><th>Domínio</th><th>Acertos</th><th></th></tr>${byD.map((b,i)=>b[1]?`<tr><td>${esc(DOMS[i].full)}</td><td>${b[0]}/${b[1]}</td><td style="width:35%"><div class="meter"><i style="width:${b[0]/b[1]*100}%;background:${b[0]/b[1]>=.7?'#a7f070':'#ef7d57'}"></i></div></td></tr>`:'').join('')}</table>
+   ${wrong.length?`<h3 class="ye" style="font-size:18px;margin-top:18px">Erros comentados</h3>${wrong.map(t=>{const x=t.x;return`<div class="card"><p><span class="tag">${x.o}</span>${esc(x.txt)}</p>${x.c?`<pre class="code">${esc(x.c)}</pre>`:''}<p class="ok">✔ ${x.k.map(k=>esc(x.a[k])).join(' + ')}</p><p class="no">✘ ${t.sel.size?[...t.sel].map(k=>esc(x.a[k])).join(' + '):'Sem resposta'}</p><p>${esc(x.e)}</p><p>${docA(lessonOf(x.o)[4])}</p></div>`}).join('')}`:''}
+   <div class="row"><button class="btn g" id="back">🏙️ Voltar à cidade</button></div>`);$('back').onclick=closeModal;hud()}
+ onClose=()=>{if(ended)return true;confirmBox('Sair encerra o simulado e corrige as respostas. Encerrar?','Encerrar e corrigir');return false};
+ render()}
+
+/* ---------- status, painel, como jogar ---------- */
+function cityStatus(){const ok=v=>v?'<span class="ok">✔</span>':'<span class="no">✘</span>';
+ modal('Status da cidade',`${bub(functional()?'Cidade funcional! Todos os sistemas no ar.':'Pra cidade ficar <b>funcional</b>, todos os distritos precisam chegar ao nível 6. Aí a Prefeitura é inaugurada.')}
+ <table><tr><td>${ok(S.inited)} ⚡ Usina</td><td>provider instalado (<code>terraform init</code>)</td></tr>
+ <tr><td>${ok(total()>0)} 📜 Cartório</td><td>state com recursos (primeiro <code>apply</code>)</td></tr>
+ ${DOMS.map((d,i)=>`<tr><td>${ok(S.applied[i]>=6)} ${esc(d.full)}</td><td><div class="meter"><i style="width:${S.applied[i]/6*100}%"></i></div>nível ${S.applied[i]}/6 · obras ${labsDone(i)}/${labsOf(i).length}</td></tr>`).join('')}
+ <tr><td>${ok(functional())} 🏛️ Prefeitura</td><td>todos os distritos no nível 6</td></tr></table>
+ <div class="card"><h3>Legenda: recurso → prédio</h3><p><code>aws_instance</code> t3.micro = casa · m5.large = torre · c5.4xlarge = arranha-céu</p><p><code>aws_s3_bucket</code> = silo · <code>aws_db_instance</code> = prédio com cúpula · <code>aws_lb</code> = praça com fonte</p><p>Trocar <code>instance_type</code> é reforma <b>in-place (~)</b>. Trocar a <code>ami</code> obrigaria demolir e reconstruir (<b>-/+</b>).</p></div>`)}
+$('bCity').onclick=cityStatus;
+$('bPan').onclick=()=>{const objs=L.map(l=>({l,s:objStats(l[0])})),weak=objs.filter(o=>o.s.acc!==null).sort((a,b)=>a.s.acc-b.s.acc).slice(0,5);
+ modal('Painel de domínio',`<p>${Object.keys(S.cards).length}/${Q.length} questões vistas · ${Object.keys(S.labs).length}/${LABS.length} obras · ${dueReviews().length} revisões vencidas · XP ${S.xp}</p>
+ <table><tr><th>Domínio</th><th>Questões</th><th>Obras</th><th>Nível</th></tr>${DOMS.map((d,i)=>`<tr><td><a href="#" data-i="${i}">${esc(d.full)}</a></td><td style="width:30%"><div class="meter"><i style="width:${Math.round(mastery(i)*100)}%"></i></div></td><td>${labsDone(i)}/${labsOf(i).length}</td><td>${S.applied[i]}/6</td></tr>`).join('')}</table>
+ <div class="card"><h3>Pontos fracos (menor acerto)</h3>${weak.length?weak.map(o=>`<p><span class="tag">${o.l[0]}</span>${o.l[1]} · <b class="no">${Math.round(o.s.acc*100)}%</b> · ${docA(o.l[4])}</p>`).join(''):'<p class="mu">Responda algumas questões para aparecer aqui.</p>'}</div>
+ <div class="card"><h3>Objetivos oficiais da prova 004</h3>${objs.map(o=>`<p><span class="tag">${o.l[0]}</span>${o.l[1]} <span class="mu">${o.s.acc===null?'· não visto':'· '+Math.round(o.s.acc*100)+'%'}</span></p>`).join('')}</div>
+ <div class="row"><button class="btn r" id="rst">Apagar progresso</button><span id="rc"></span></div>`);
+ document.querySelectorAll('#mb [data-i]').forEach(a=>a.onclick=e=>{e.preventDefault();openDistrict(+a.dataset.i)});
+ $('rst').onclick=()=>{$('rc').innerHTML='Tem certeza? <button class="btn r" id="rs2">Sim, apagar</button>';$('rs2').onclick=()=>{S=fresh();S.intro=true;save();location.reload()}}};
+function how(){modal('Como jogar',`${bub('Fala! Eu sou o <b>Engenheiro</b>. A gente vai construir uma cidade inteira com Terraform, e você vai sair daqui pronto(a) pra prova <b>Terraform Associate 004</b>.')}
+ <div class="card"><h3>🏙️ A cidade</h3><p>São 8 distritos, um para cada domínio oficial da prova. No centro ficam a <b>Usina</b> (provider), o <b>Cartório</b> (state) e a <b>Prefeitura</b>, que é a meta final: a cidade funcional.</p></div>
+ <div class="card"><h3>📚 Estude, 🛠️ pratique e 🎯 treine</h3><p>Em cada distrito: lição de cada objetivo oficial com link para a doc, <b>obras práticas</b> (completar HCL, ordenar comandos, prever o plan, corrigir erros) e <b>questões no estilo da prova</b>, em inglês, com explicação em português.</p></div>
+ <div class="card"><h3>⌨️ Construa com Terraform</h3><p>Obras e acertos aprovam construções. Para erguer, use o terminal como na vida real: <code>terraform init</code> → <code>plan</code> → <code>apply</code> → <code>yes</code>. Cada recurso vira um prédio diferente.</p></div>
+ <div class="card"><h3>🔁 Revisão espaçada</h3><p>As questões voltam em 1, 3, 7, 16 e 35 dias, misturando domínios. Os prédios mais altos só sobem quando você acerta em dias diferentes, e é isso que fixa o conteúdo.</p></div>
+ <div class="card"><h3>👾 Simulado</h3><p>Formato da prova: cronômetro, marcação para revisar e relatório por domínio.</p></div>
+ <div class="card"><h3>🏅 Conquistas, 📈 evolução e 👤 conta</h3><p>Desbloqueie conquistas jogando e acompanhe sua evolução dia a dia. Com login, o progresso e o histórico ficam salvos na nuvem e aparecem em qualquer aparelho.</p></div>
+ <div class="row"><button class="btn g" id="start">Bora construir!</button></div>`);$('start').onclick=closeModal;S.intro=true;save()}
+$('bHow').onclick=how;
+
+/* ================= CONQUISTAS ================= */
+const HLP={total,functional,labsTotal:LABS.length,objectivesTotal:L.length,objectivesSeen:()=>new Set(Object.keys(S.cards).map(k=>k.split('.')[0])).size};
+let achBusy=false,toastOn=false;const toastQ=[];
+function track(type,p){p=p||{};S.log.push([Date.now(),type,'ok' in p?(p.ok?1:0):null,p.pct??p.levels??null]);if(S.log.length>3000)S.log.splice(0,S.log.length-3000);
+ if(window.Cloud)Cloud.event(type,p);if(type!=='achievement')checkAch()}
+function checkAch(){if(achBusy)return;achBusy=true;let got=false;
+ ACH.forEach(a=>{if(!S.ach[a.c]&&a.f(S,HLP)){S.ach[a.c]=Date.now();S.xp+=25;got=true;toastQ.push(a);if(window.Cloud)Cloud.unlock(a.c);track('achievement',{code:a.c})}});
+ achBusy=false;if(got){save();showToast();hud()}}
+function showToast(){if(toastOn||!toastQ.length)return;toastOn=true;const a=toastQ.shift(),el=$('toast');
+ el.innerHTML=`<span class="ti">${a.i}</span><div><small>CONQUISTA · +25 XP</small><b>${esc(a.t)}</b><span class="d">${esc(a.d)}</span></div>`;el.classList.add('on');
+ [660,880,1100].forEach((f,i)=>setTimeout(()=>blip(f,.07,'square',.04),i*80));
+ setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{toastOn=false;showToast()},350)},3200)}
+$('bAch').onclick=()=>{const got=ACH.filter(a=>S.ach[a.c]).length;
+ modal('Conquistas',`${bub(`Você tem <b>${got}/${ACH.length}</b> conquistas. Cada uma vale +25 XP.`)}<div class="meter"><i style="width:${got/ACH.length*100}%"></i></div>
+ <div class="achs">${ACH.map(a=>{const t=S.ach[a.c];return`<div class="ach${t?' got':''}"><span class="ti">${t?a.i:'🔒'}</span><div><b>${esc(a.t)}</b><small>${esc(a.d)}</small>${t?`<small class="ok">✔ ${new Date(t).toLocaleDateString('pt-BR')}</small>`:''}</div></div>`}).join('')}</div>`)};
+
+/* ================= EVOLUÇÃO ================= */
+$('bEvo').onclick=async()=>{modal('Evolução',bub('Carregando seu histórico...'));let rows=S.log,src='neste navegador';
+ if(window.Cloud&&Cloud.user){try{await Cloud.flush();rows=(await Cloud.events(30)).map(e=>{const p=e.payload||{};return[Date.parse(e.created_at),e.type,'ok' in p?(p.ok?1:0):null,p.pct??p.levels??null]});src='sua conta (todos os aparelhos)'}catch(e){src='este navegador (não consegui ler a nuvem)'}}
+ const days=[];for(let k=13;k>=0;k--){const d=new Date(Date.now()-k*DAY);days.push({key:d.toDateString(),lab:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),a:0,c:0,l:0,s:null})}
+ rows.forEach(r=>{const d=days.find(x=>x.key===new Date(r[0]).toDateString());if(!d)return;if(r[1]==='answer'){d.a++;if(r[2])d.c++}if(r[1]==='lab')d.l++;if(r[1]==='sim')d.s=Math.max(d.s||0,r[3]||0)});
+ const max=Math.max(1,...days.map(d=>d.a)),tot=days.reduce((s,d)=>s+d.a,0),cor=days.reduce((s,d)=>s+d.c,0),act=days.filter(d=>d.a||d.l).length;
+ modal('Evolução',`${bub(tot?`Últimos 14 dias: <b>${tot}</b> respostas, <b>${Math.round(cor/tot*100)}%</b> de acerto, estudo em <b>${act}</b> dia(s). Constância vale mais que maratona!`:'Ainda não tem histórico aqui. Responda umas questões e volte!')}
+ <p class="mu">Fonte: ${src}.</p>
+ <div class="chart">${days.map(d=>`<div class="col" title="${d.lab}: ${d.a} respostas, ${d.c} acertos"><div class="area"><div class="stk" style="height:${d.a/max*100}%"><i style="height:${d.a?d.c/d.a*100:0}%"></i></div></div>${d.l?`<em>🛠️${d.l}</em>`:''}${d.s!==null?`<em>👾${d.s}%</em>`:''}<small>${d.lab}</small></div>`).join('')}</div>
+ <p class="mu"><span class="ok">■</span> acertos · <span class="no">■</span> erros · 🛠️ obras concluídas · 👾 melhor simulado do dia</p>
+ <div class="card"><h3>Simulados</h3>${S.sims.length?S.sims.slice(-10).reverse().map(s=>`<p>${s.date} · ${s.n} questões · <b class="${s.pct>=70?'ok':'no'}">${s.pct}%</b></p>`).join(''):'<p class="mu">Nenhum ainda.</p>'}</div>
+ <div class="card"><h3>Por domínio</h3><table>${DOMS.map((x,i)=>`<tr><td>${esc(x.full)}</td><td style="width:40%"><div class="meter"><i style="width:${Math.round(mastery(i)*100)}%"></i></div></td></tr>`).join('')}</table></div>`)};
+
+/* ================= CONTA (Supabase) ================= */
+const uname=u=>(u.user_metadata&&u.user_metadata.username)||u.email.split('@')[0];
+function acctUI(){const b=$('acct');if(!window.Cloud||!Cloud.enabled){b.textContent='👤 Offline';b.title='Modo offline: progresso salvo só neste navegador';return}b.textContent=Cloud.user?'👤 '+uname(Cloud.user):'👤 Entrar';b.title=''}
+const traduz=m=>/invalid login/i.test(m)?'Email ou senha incorretos.':/not confirmed/i.test(m)?'Confirme seu email antes de entrar.':/already registered/i.test(m)?'Esse email já tem conta. Use Entrar.':/at least|weak/i.test(m)?'Senha fraca ou curta demais.':/rate limit/i.test(m)?'Muitas tentativas. Espere um pouco.':'Não deu certo: '+m;
+$('acct').onclick=()=>{
+ if(!window.Cloud||!Cloud.enabled){modal('Conta',bub('Este jogo está em <b>modo offline</b>: o progresso fica só neste navegador. Para login e histórico na nuvem, configure o Supabase (passo a passo no README do repositório).'));return}
+ if(Cloud.user){modal('Conta',`${bub(`Logado como <b>${esc(Cloud.user.email)}</b>. Progresso, conquistas e histórico estão salvos na nuvem.`)}<div class="row"><button class="btn r" id="out">Sair</button></div>`);
+  $('out').onclick=async()=>{await Cloud.push(S,true);await Cloud.signOut();try{localStorage.removeItem(KEY)}catch(e){}location.reload()};return}
+ modal('Entrar',`${bub('Entre para salvar a cidade na nuvem e ver sua evolução em qualquer aparelho. A senha fica no Supabase Auth, nunca no jogo.')}
+ <form id="lf" class="card"><p><label>Email<input id="em" class="inp" type="email" autocomplete="email" required></label></p>
+ <p><label>Senha (mínimo 8 caracteres)<input id="pw" class="inp" type="password" autocomplete="current-password" minlength="8" required></label></p>
+ <p id="unw" hidden><label>Nome no jogo<input id="un" class="inp" maxlength="40" autocomplete="nickname"></label></p>
+ <div class="row"><button class="btn g" id="lsub">Entrar</button><button class="btn d" type="button" id="tog">Criar conta</button></div><p id="lerr" aria-live="polite"></p></form>`);
+ let mode='in';
+ $('tog').onclick=()=>{mode=mode==='in'?'up':'in';$('unw').hidden=mode==='in';$('lsub').textContent=mode==='in'?'Entrar':'Criar conta';$('tog').textContent=mode==='in'?'Criar conta':'Já tenho conta';$('pw').autocomplete=mode==='in'?'current-password':'new-password'};
+ $('lf').onsubmit=async e=>{e.preventDefault();const em=$('em').value.trim(),pw=$('pw').value;$('lerr').textContent='';$('lsub').disabled=true;
+  try{if(mode==='in')await Cloud.signIn(em,pw);else{const r=await Cloud.signUp(em,pw,$('un').value.trim());if(!r.session){$('lerr').className='ok';$('lerr').textContent='Conta criada! Confirme pelo link enviado ao seu email e depois entre.'}}}
+  catch(err){$('lerr').className='no';$('lerr').textContent=traduz(err.message||'')}
+  finally{if($('pw'))$('pw').value='';if($('lsub'))$('lsub').disabled=false}}};
+async function onUser(u){acctUI();if(!u)return;if($('lf'))closeModal();
+ try{const r=await Cloud.pull();
+  if(r&&r.data&&(r.xp>S.xp||(r.xp===S.xp&&(r.data.updatedAt||0)>S.updatedAt))){const log=S.log;S=Object.assign(fresh(),r.data);S.stats=Object.assign(fresh().stats,S.stats);S.log=log;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload();return}
+  await Cloud.push(S,true);Cloud.event('login',{});say(`Bem-vindo(a), <b>${esc(uname(u))}</b>! Sua cidade está salva na nuvem.`,true)}
+ catch(e){say('Não consegui sincronizar com a nuvem agora. Seu progresso continua salvo neste navegador.',true)}}
+
+/* ================= INÍCIO ================= */
+setQuick(QUICK);term('TerraCity 004 · terminal simulado. Digite help para ver os comandos.','mu');if(S.inited)term('(diretório já inicializado)','mu');
+hud();requestAnimationFrame(loop);if(!S.intro)how();acctUI();checkAch();
+if(window.Cloud&&Cloud.enabled)Cloud.init(onUser).then(u=>{acctUI();if(u)onUser(u)}).catch(()=>acctUI());
+</script>
+</body>
+</html>
